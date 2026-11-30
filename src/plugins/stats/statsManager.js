@@ -1,4 +1,6 @@
 // src/plugins/stats/statsManager.js
+import { wordId } from "../../modules/words.js";
+
 const STATS_STORAGE_KEY = "jconj_aggregate_stats_v1";
 
 export class StatsManager {
@@ -25,9 +27,9 @@ export class StatsManager {
 	}
 
 	generateKey(word) {
-		// `word` is the plain written form (行く), the same text earlier versions derived from the furigana HTML,
-		// so keys saved by older versions keep matching.
-		const wordBase = word.wordJSON.word;
+		// The written form (行く), the same text earlier versions derived from the furigana HTML, so keys
+		// saved by older versions keep matching. Homographs use their explicit id (開く(ひらく)).
+		const wordBase = wordId(word.wordJSON);
 		const pos = word.wordJSON.type;
 		const type = word.conjugation.type;
 		const polite = word.conjugation.polite === true ? "polite" : word.conjugation.polite === false ? "plain" : "na";

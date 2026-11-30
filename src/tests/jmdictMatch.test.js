@@ -1,7 +1,7 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 
-import { jmdictIdFor, resolveWord, findDuplicate } from "../scripts/lib/jmdict.js";
+import { jmdictIdFor, resolveWord, findDuplicate, meaningFrom } from "../scripts/lib/jmdict.js";
 
 // Small hand-written JMdict entries, so these tests don't need the real dictionary.
 function entry(id, { kanji = [], kana, pos, misc = [], gloss = "x", common = true, senses }) {
@@ -46,6 +46,25 @@ const jmdict = dictionary([
 	entry("dekiru-rare", { kanji: ["出切る"], kana: ["できる"], pos: ["v5r"], common: false }),
 	entry("aisuru", { kanji: ["愛する"], kana: ["あいする"], pos: ["vs-s"], gloss: "to love" }),
 	entry("over", { kana: ["オーバー"], pos: ["adj-na"], gloss: "over" }),
+	{
+		id: "kawaru",
+		kanji: [
+			{ text: "替わる", common: true, tags: [] },
+			{ text: "代わる", common: true, tags: [] },
+			{ text: "代る", common: false, tags: [] },
+		],
+		kana: [{ text: "かわる", common: true, tags: [], appliesToKanji: ["*"] }],
+		sense: [{ partOfSpeech: ["v5r"], misc: [], gloss: [{ text: "to replace" }] }],
+	},
+	{
+		id: "sagaru",
+		kanji: [
+			{ text: "下がる", common: true, tags: [] },
+			{ text: "下る", common: false, tags: ["io"] },
+		],
+		kana: [{ text: "さがる", common: true, tags: [], appliesToKanji: ["*"] }],
+		sense: [{ partOfSpeech: ["v5r"], misc: [], gloss: [{ text: "to come down" }] }],
+	},
 ]);
 
 describe("jmdictIdFor (matching JLPT rows and dictionary words to one JMdict entry)", () => {
@@ -118,6 +137,34 @@ describe("resolveWord", () => {
 	});
 });
 
+describe("Spelling and meaning", () => {
+	test("dated okurigana resolves to the standard spelling sharing its kanji", () => {
+		const { entry } = resolveWord(jmdict, "代る", { readings: ["かわる"] });
+		assert.equal(entry.word, "代わる");
+		assert.deepEqual(entry.altSpellings, ["替わる", "代る"]);
+	});
+
+	test("irregular-okurigana forms (io) are not used as spellings", () => {
+		const { entry } = resolveWord(jmdict, "下る", { readings: ["さがる"] });
+		assert.equal(entry.word, "下がる");
+		assert.equal(entry.altSpellings, undefined);
+	});
+
+	test("meanings drop e.g./etc. asides, keep clarifying ones, and stay short", () => {
+		const sense = (...texts) => ({ gloss: texts.map((text) => ({ text })) });
+		assert.equal(
+			meaningFrom(sense("to dash over oneself (e.g. water)", "to take (e.g. shower)", "to bask in (e.g. the sun)"), true),
+			"dash over oneself, take, bask in"
+		);
+		assert.equal(meaningFrom(sense("to smoke (a cigarette, etc.)"), true), "smoke");
+		assert.equal(meaningFrom(sense("to put on (one's head)", "to wear"), true), "put on (one's head), wear");
+		assert.equal(
+			meaningFrom(sense("to hang up", "to let hang", "to suspend from something very long"), true),
+			"hang up, let hang"
+		);
+	});
+});
+
 describe("findDuplicate", () => {
 	const existing = [
 		{ word: "ある", reading: "ある", type: "irr_verb" },
@@ -126,9 +173,10 @@ describe("findDuplicate", () => {
 	];
 	test("catches other spellings of the same word", () => {
 		assert.equal(findDuplicate(existing, { word: "有る", reading: "ある", type: "irr_verb" })?.word, "ある");
-		assert.equal(findDuplicate(existing, { word: "上る", reading: "のぼる", type: "godan" })?.word, "上がる");
+		assert.equal(findDuplicate(existing, { word: "上る", reading: "あがる", type: "godan" })?.word, "上がる");
 	});
-	test("homophones are different words", () => {
+	test("homophones, and words that only share a spelling, are different words", () => {
 		assert.equal(findDuplicate(existing, { word: "描く", reading: "かく", type: "godan" }), undefined);
+		assert.equal(findDuplicate(existing, { word: "上る", reading: "のぼる", type: "godan" }), undefined);
 	});
 });

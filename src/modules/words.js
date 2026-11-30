@@ -2,7 +2,7 @@
 //
 // An entry looks like:
 //   {
-//     "word": "行く",                        written form; also the word's stable key (stats, scheduling)
+//     "word": "行く",                        written form; also the word's stable key unless "id" is set
 //     "reading": "いく",                     hiragana reading
 //     "furigana": [["行", "い"], ["く"]],    segments of `word`; [text, reading] for kanji, [text] for kana
 //     "type": "irr_verb",                   godan | ichidan | irr_verb | i_adj | na_adj | irr_adj
@@ -11,7 +11,9 @@
 //     "altSpellings": ["上る"],             optional: other accepted written forms
 //     "excludeForms": ["potential"],        optional: form ids (data/forms.json) this word lacks
 //     "tags": ["common"],                   optional: free-form labels
-//     "jmdict": "1578850"                   optional: JMdict entry id the data came from
+//     "jmdict": "1578850",                  optional: JMdict entry id the data came from
+//     "id": "開く(ひらく)"                    optional: unique key, only needed for a homograph of
+//                                           an existing word (開く あく / ひらく); see wordId()
 //   }
 
 import irregularRules from "../data/irregularRules.json" with { type: "json" };
@@ -26,7 +28,7 @@ export const WORD_TYPES = Object.freeze({
 	irr_adj: "adjective",
 });
 
-const OPTIONAL_FIELDS = ["group", "altSpellings", "excludeForms", "tags", "jmdict"];
+const OPTIONAL_FIELDS = ["id", "group", "altSpellings", "excludeForms", "tags", "jmdict"];
 const KNOWN_FIELDS = new Set(["word", "reading", "furigana", "type", "meaning", ...OPTIONAL_FIELDS]);
 
 const HIRAGANA = /^[ぁ-ゖー]+$/;
@@ -35,6 +37,14 @@ const HAS_KANA_ONLY = /^[ぁ-ゖァ-ヺー]+$/;
 /** Part of speech ("verb" / "adjective") for an entry. */
 export function partOfSpeech(entry) {
 	return WORD_TYPES[entry.type];
+}
+
+/**
+ * A word's unique, stable key (stats, scheduling). It's the written form, except for homographs,
+ * which carry an explicit id such as "開く(ひらく)" so the earlier word keeps its existing key.
+ */
+export function wordId(entry) {
+	return entry.id ?? entry.word;
 }
 
 /** Every accepted spelling of the dictionary form, reading first (what the IME produces by default). */
@@ -110,6 +120,9 @@ export function validateEntry(entry) {
 		if (read !== entry.reading) problems.push(`furigana reads "${read}", not "${entry.reading}"`);
 	}
 
+	if (entry.id !== undefined && (entry.id === entry.word || entry.id.includes(":"))) {
+		problems.push(`id "${entry.id}" must differ from the word and contain no ":"`);
+	}
 	if (entry.group !== undefined && !irregularRules[entry.group]) {
 		problems.push(`group "${entry.group}" is not a rule in irregularRules.json`);
 	}

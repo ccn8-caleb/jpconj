@@ -64,20 +64,29 @@ export function parseCsv(text) {
 export function parseJlptCsv(text, level) {
 	const split = (s) => s.split(";").map((x) => x.trim()).filter(Boolean);
 	return parseCsv(text)
-		.map((r) => ({ expressions: split(r.expression), readings: split(r.reading), level }))
+		.map((r) => {
+			const expressions = split(r.expression);
+			// Some rows fold する into the reading only (心配 / しんぱいする); drop it to match the word
+			const readings = split(r.reading).map((reading) =>
+				reading.endsWith("する") && !expressions.some((e) => e.endsWith("する")) ? reading.slice(0, -2) : reading
+			);
+			return { expressions, readings, level };
+		})
 		.filter((r) => r.expressions.length && !r.expressions.some((e) => /[～〜~]/.test(e)));
 }
 
 /**
  * The JLPT level of a dictionary entry: the easiest level (highest N number) at which any of its
- * written forms is listed. Matching is by written form only, so homophones (書く / 描く) don't
- * borrow each other's level. Returns null when the word isn't on any list.
+ * written forms is listed with its reading. Homophones (書く / 描く) and homographs (下る さがる /
+ * くだる) don't borrow each other's level. Returns null when the word isn't on any list.
  */
 export function levelFor(entry, rows) {
 	const forms = new Set([entry.word, ...(entry.altSpellings ?? [])]);
 	let level = null;
 	for (const row of rows) {
-		if (row.expressions.some((e) => forms.has(e)) && (level === null || row.level > level)) {
+		// A row must share the reading too: 下る is listed as さがる (N4) and as くだる (N3)
+		const sameReading = !entry.reading || row.readings.includes(entry.reading);
+		if (sameReading && row.expressions.some((e) => forms.has(e)) && (level === null || row.level > level)) {
 			level = row.level;
 		}
 	}

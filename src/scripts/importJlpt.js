@@ -14,7 +14,16 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 
 import { JLPT_SOURCE, parseJlptCsv, levelFor, withJlptTag, jlptTag } from "./lib/jlpt.js";
-import { CACHE_ROOT, loadJmdict, resolveWord, checkEntry, findDuplicate, loadDictionaries, jmdictIdFor } from "./lib/jmdict.js";
+import {
+	CACHE_ROOT,
+	loadJmdict,
+	resolveWord,
+	checkEntry,
+	findDuplicate,
+	loadDictionaries,
+	jmdictIdFor,
+	withHomographId,
+} from "./lib/jmdict.js";
 
 function parseArgs(argv) {
 	const options = { dryRun: false, add: false, levels: JLPT_SOURCE.levels, jmdict: null };
@@ -90,15 +99,21 @@ async function main() {
 	const added = [];
 	const unsupported = [];
 	const katakana = [];
+	const homographs = [];
 	const failed = [];
 	if (options.add) {
 		console.log(`\nAdding verbs and adjectives from N${options.levels.join(", N")}`);
 
 		for (const row of rows.filter((r) => options.levels.includes(r.level))) {
-			if (levelFor({ word: row.expressions[0], altSpellings: row.expressions.slice(1) }, rows) !== row.level) {
+			const rowWord = { word: row.expressions[0], altSpellings: row.expressions.slice(1), reading: row.readings[0] };
+			if (levelFor(rowWord, rows) !== row.level) {
 				continue; // listed again at an easier level; added there
 			}
-			if (dictionaries.all().some((e) => row.expressions.includes(e.word) || e.altSpellings?.some((s) => row.expressions.includes(s)))) {
+			// Already in the dictionary: same written form *and* reading (下る さがる isn't 下る くだる)
+			const sameWord = (e) =>
+				row.readings.includes(e.reading) &&
+				(row.expressions.includes(e.word) || e.altSpellings?.some((s) => row.expressions.includes(s)));
+			if (dictionaries.all().some(sameWord)) {
 				continue;
 			}
 
@@ -120,9 +135,11 @@ async function main() {
 				continue;
 			}
 
-			const entry = withJlptTag(resolved.entry, row.level);
-			const duplicate = findDuplicate(dictionaries.all(), entry);
-			if (duplicate) continue;
+			const tagged = withJlptTag(resolved.entry, row.level);
+			if (findDuplicate(dictionaries.all(), tagged)) continue;
+			// Homographs (開く あく / ひらく) get an explicit id so both can be drilled
+			const entry = withHomographId(dictionaries.all(), tagged);
+			if (entry.id) homographs.push(entry.id);
 			try {
 				checkEntry(entry);
 			} catch (err) {
@@ -139,6 +156,7 @@ async function main() {
 			if (words.length) console.log(`  ${words.map((e) => e.word).join(" ")}`);
 		}
 		if (unsupported.length) console.log(`\nSkipped, conjugation class not supported yet (${unsupported.length}):\n  ${unsupported.join(" ")}`);
+		if (homographs.length) console.log(`\nAdded as homographs of words already in (${homographs.length}):\n  ${homographs.join(" ")}`);
 		if (katakana.length) console.log(`\nSkipped, katakana words aren't supported yet (${katakana.length}):\n  ${katakana.join(" ")}`);
 		if (failed.length) console.log(`\nSkipped, needs a manual look (${failed.length}):\n  ${failed.join("\n  ")}`);
 	}

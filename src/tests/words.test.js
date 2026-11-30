@@ -2,7 +2,7 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 
 import { wordData } from "../data/dict/index.js";
-import { deriveFurigana, furiganaHtml, spellings, validateEntry, partOfSpeech } from "../modules/words.js";
+import { deriveFurigana, furiganaHtml, spellings, validateEntry, partOfSpeech, wordId } from "../modules/words.js";
 
 const allWords = [...wordData.verbs, ...wordData.adjectives];
 
@@ -12,11 +12,19 @@ describe("Dictionary data", () => {
 		assert.deepEqual(problems, []);
 	});
 
-	test("words are unique (word is the key for stats and scheduling)", () => {
-		const seen = new Map();
+	test("word ids are unique (the key for stats and scheduling)", () => {
+		const seen = new Set();
 		for (const entry of allWords) {
-			assert.ok(!seen.has(entry.word), `duplicate word ${entry.word}`);
-			seen.set(entry.word, entry);
+			assert.ok(!seen.has(wordId(entry)), `duplicate id ${wordId(entry)}; a homograph needs an "id"`);
+			seen.add(wordId(entry));
+		}
+	});
+
+	test("homographs share a spelling but not a reading", () => {
+		for (const entry of allWords.filter((e) => e.id)) {
+			const original = allWords.find((e) => e.word === entry.word && !e.id);
+			assert.ok(original, `${entry.id} has an id but no plain entry with the same spelling`);
+			assert.notEqual(original.reading, entry.reading);
 		}
 	});
 

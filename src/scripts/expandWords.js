@@ -10,7 +10,7 @@
 // downloaded once into .cache/jmdict/. Every new entry is validated and conjugated in every
 // drilled form before it is written; words that can't be handled are reported and skipped.
 
-import { loadJmdict, resolveWord, checkEntry, findDuplicate, loadDictionaries } from "./lib/jmdict.js";
+import { loadJmdict, resolveWord, checkEntry, findDuplicate, loadDictionaries, withHomographId } from "./lib/jmdict.js";
 
 function parseArgs(argv) {
 	const options = { dryRun: false, jmdict: null, tags: [], words: [] };
@@ -39,7 +39,9 @@ async function main() {
 	let added = 0;
 	for (const query of options.words) {
 		try {
-			const { entry, others } = resolveWord(jmdict, query);
+			const resolved = resolveWord(jmdict, query);
+			const others = resolved.others;
+			let entry = resolved.entry;
 			if (options.tags.length) entry.tags = [...new Set([...(entry.tags ?? []), ...options.tags])];
 
 			const duplicate = findDuplicate(dictionaries.all(), entry);
@@ -47,6 +49,8 @@ async function main() {
 				console.log(`- ${query}: already in the dictionary as ${duplicate.word}`);
 				continue;
 			}
+			// Homographs (開く あく / ひらく) get an explicit id so both can be drilled
+			entry = withHomographId(dictionaries.all(), entry);
 			const count = checkEntry(entry);
 
 			dictionaries.add(entry);

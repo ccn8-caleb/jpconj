@@ -18,6 +18,7 @@ describe("CSV parsing", () => {
 			'会う,あう,"to meet, to see",JLPT JLPT_N5,x1',
 			"川; 河,かわ,river,JLPT_N5,x2",
 			"行く,いく; ゆく,to go,JLPT_N5,x3",
+			"心配,しんぱいする,worry,JLPT_N4,x6",
 			"～円,～えん,yen,JLPT_N5,x4",
 			"お～,お～,honorific,JLPT_N5,x5",
 		].join("\n");
@@ -25,6 +26,7 @@ describe("CSV parsing", () => {
 			{ expressions: ["会う"], readings: ["あう"], level: 5 },
 			{ expressions: ["川", "河"], readings: ["かわ"], level: 5 },
 			{ expressions: ["行く"], readings: ["いく", "ゆく"], level: 5 },
+			{ expressions: ["心配"], readings: ["しんぱい"], level: 5 },
 		]);
 	});
 });
@@ -43,6 +45,15 @@ describe("Levels", () => {
 
 	test("alternative spellings count", () => {
 		assert.equal(levelFor({ word: "上る", altSpellings: ["上がる"] }, rows), 4);
+	});
+
+	test("homographs don't share levels: the reading must match too", () => {
+		const rows2 = [
+			{ expressions: ["下る"], readings: ["さがる"], level: 4 },
+			{ expressions: ["下る"], readings: ["くだる"], level: 3 },
+		];
+		assert.equal(levelFor({ word: "下る", reading: "くだる" }, rows2), 3);
+		assert.equal(levelFor({ word: "下がる", reading: "さがる", altSpellings: ["下る"] }, rows2), 4);
 	});
 
 	test("homophones don't share levels", () => {

@@ -11,6 +11,7 @@ import { execFileSync } from "node:child_process";
 
 import { deriveFurigana, formatDictionary, validateEntry, partOfSpeech } from "../../modules/words.js";
 import { getAllConjugations } from "../../modules/questionBuilder.js";
+import { isJapanese } from "wanakana";
 
 export const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 export const CACHE_ROOT = join(ROOT, ".cache");
@@ -34,8 +35,9 @@ const SPECIAL = {
 // Tags that look like verb/adjective classes but aren't conjugation classes: transitivity,
 // noun-like adjectives that take の / と / no inflection, and "vs" (a noun that can take する)
 const NOT_A_CLASS = new Set(["vt", "vi", "vs", "adj-no", "adj-t", "adj-f", "adj-pn"]);
-// Written forms JMdict marks as rare, irregular, outdated or search-only
-const SKIP_FORM_TAGS = new Set(["rK", "iK", "oK", "sK", "ik", "ok", "sk"]);
+// Written forms JMdict marks as rare, irregular, outdated, search-only, or with irregular
+// okurigana ("io": 下る as a spelling of 下がる, which would clash with 下る くだる)
+const SKIP_FORM_TAGS = new Set(["rK", "iK", "oK", "sK", "io", "ik", "ok", "sk"]);
 export const HIRAGANA = /^[ぁ-ゖー]+$/;
 
 function typeFromPos(posList) {
@@ -100,11 +102,26 @@ function readingFor(entry, written, preferred) {
 	)?.text;
 }
 
-export function meaningFrom(sense, isVerb) {
-	return sense.gloss
-		.slice(0, 3)
-		.map((g) => (isVerb ? g.text.replace(/^to /, "") : g.text))
-		.join(", ");
+/**
+ * A short English meaning for the drill card: up to three glosses, without "to " on verbs and
+ * without asides like "(e.g. a coat)" or "(a cigarette, etc.)". Clarifying asides such as
+ * "put on (one's head)" are kept, since they tell かぶる from 着る and 履く.
+ */
+export function meaningFrom(sense, isVerb, maxLength = 40) {
+	const glosses = [
+		...new Set(
+			sense.gloss
+				.map((g) => (isVerb ? g.text.replace(/^to /, "") : g.text))
+				.map((t) => t.replace(/\s*\((?:e\.g\.|i\.e\.)[^)]*\)|\s*\([^)]*\betc\.\)/g, "").trim())
+				.filter(Boolean)
+		),
+	].slice(0, 3);
+	let meaning = glosses[0] ?? "";
+	for (const gloss of glosses.slice(1)) {
+		if (meaning.length + gloss.length + 2 > maxLength) break;
+		meaning += ", " + gloss;
+	}
+	return meaning;
 }
 
 /**
@@ -156,10 +173,16 @@ function buildEntry(query, { entry, sense, info, suffix }, preferredReadings) {
 	const kanjiMatch = entry.kanji.find((k) => k.text === stemQuery);
 	const kanaUsually = entry.sense.some((s) => s.misc.includes("uk"));
 
+	// Show the standard spelling: the JLPT lists sometimes use dated okurigana (代る, 落す).
+	// Prefer a common form sharing the query's kanji (代る -> 代わる rather than 替わる).
+	const commonForms = entry.kanji
+		.filter((k) => usable(k) && k.common)
+		.sort((a, b) => Number(b.text[0] === stemQuery[0]) - Number(a.text[0] === stemQuery[0]));
+
 	let written;
-	if (kanjiMatch) written = kanjiMatch.text;
-	else if (entry.kanji.length === 0 || kanaUsually) written = stemQuery;
-	else written = (entry.kanji.find((k) => usable(k) && k.common) ?? entry.kanji.find(usable) ?? { text: stemQuery }).text;
+	if (kanjiMatch && usable(kanjiMatch) && (kanjiMatch.common || commonForms.length === 0)) written = kanjiMatch.text;
+	else if (entry.kanji.length === 0 || (kanaUsually && !kanjiMatch)) written = stemQuery;
+	else written = (commonForms[0] ?? entry.kanji.find(usable) ?? { text: stemQuery }).text;
 
 	const isKanaWritten = entry.kana.some((k) => k.text === written);
 	const reading = isKanaWritten ? written : readingFor(entry, written, preferredReadings);
@@ -182,9 +205,12 @@ function buildEntry(query, { entry, sense, info, suffix }, preferredReadings) {
 	};
 	if (info.group) result.group = info.group;
 
+	// Alternatives the answer box would reject (e.g. 𠮟る, whose kanji is outside the BMP) are left out
 	const alternatives = isKanaWritten
 		? []
-		: entry.kanji.filter((k) => usable(k) && k.text !== written).map((k) => k.text + suffix);
+		: entry.kanji
+				.filter((k) => usable(k) && k.text !== written && isJapanese(k.text))
+				.map((k) => k.text + suffix);
 	if (alternatives.length) result.altSpellings = alternatives;
 	if (isCommon(entry)) result.tags = ["common"];
 	result.jmdict = entry.id;
@@ -303,19 +329,33 @@ export function checkEntry(entry) {
 
 /**
  * Finds an existing entry for the same word, including other spellings: 有る when ある is already
- * in, or the same JMdict entry. Homophones such as 書く and 描く (both かく) are different words.
+ * in, or the same JMdict entry. Homophones (書く / 描く, both かく) and words that merely share a
+ * spelling (下る くだる / 降る ふる) are different words.
  */
 export function findDuplicate(entries, entry) {
 	return entries.find(
 		(e) =>
-			e.word === entry.word ||
+			(e.word === entry.word && e.reading === entry.reading) ||
 			(entry.jmdict && e.jmdict === entry.jmdict) ||
 			(e.type === entry.type &&
+				// a kana-written entry for the same word (ある vs 有る)
 				(e.word === entry.reading ||
 					entry.word === e.reading ||
-					e.altSpellings?.includes(entry.word) ||
-					entry.altSpellings?.includes(e.word)))
+					// a shared spelling only counts with the same reading: 降る is a spelling of both
+					// 下る (くだる) and 降る (ふる), which are different words
+					(e.reading === entry.reading &&
+						(e.altSpellings?.includes(entry.word) || entry.altSpellings?.includes(e.word)))))
 	);
+}
+
+/**
+ * Gives an entry an explicit id when an existing word has the same spelling but a different
+ * reading (開く あく vs 開く ひらく), since the written form alone is the default key.
+ */
+export function withHomographId(entries, entry) {
+	if (!entries.some((e) => e.word === entry.word)) return entry;
+	const { word, reading, ...rest } = entry;
+	return { word, reading, id: `${word}(${reading})`, ...rest };
 }
 
 /** Loads verbs.json and adjectives.json for editing. */
