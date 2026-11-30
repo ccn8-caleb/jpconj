@@ -30,9 +30,10 @@ Bailey Snyder; this entry covers everything since the fork.
 - **日本語 / EN switch** in the header, as in the other concatn8 apps. The whole interface is
   translated (question chips, options, messages, stats); the default follows the browser
   language, and the choice is remembered. Word meanings stay in English (JMdict).
-- **Emblem:** 形 on a white tile with a gold "ending" tile docked to its corner (a stem
-  plus an ending, as in 書 + く → き・か・け), on the family's rounded gradient square in
-  emerald. Used for the tab icon, header, home-screen and Android (maskable) icons.
+- **Emblem:** a verb drawn as stem and endings. 形 sits on a white stem tile; beside it,
+  the five godan rows (あいうえお) are its endings, and the う row (the dictionary form)
+  is a gold arrow pointing back into the stem. It uses the family's rounded gradient square,
+  in emerald. Used for the tab icon, header, home-screen and Android (maskable) icons.
 - **Light and dark themes,** following the system setting until chosen in the header.
 - **Version and changelog** link under the options.
 - **Word tools:** `npm run expand-words` and `npm run import-jlpt` add words from JMdict and

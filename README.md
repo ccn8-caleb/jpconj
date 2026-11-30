@@ -26,7 +26,7 @@ $ npm test
 
 The look follows [Kanji Nexus](https://kanjinexus.concatn8.com/), a sibling concatn8 app: the same colour tokens with light and dark themes, a header with icon buttons and a 日本語 / EN switch, and card surfaces. The theme follows the system setting and the language follows the browser, until you pick one in the header.
 
-- **Emblem:** `src/icon.svg` is the detailed version (home-screen and Android icons, rendered to the PNGs), and `src/favicon.svg` is a simplified cut for the tab and header. Its 形 is an outline of the glyph from [Noto Sans JP](https://fonts.google.com/noto/specimen/Noto+Sans+JP) Bold (SIL Open Font License).
+- **Emblem:** a verb drawn as stem and endings: 形 on a white stem tile, the five godan rows (あいうえお) beside it as endings, and the う row (dictionary form) as a gold arrow pointing back into the stem. `src/icon.svg` is the detailed version (home-screen and Android icons, rendered to the PNGs), and `src/favicon.svg` is a simplified cut for the tab and header. `src/tests/icons.test.js` checks the PNG/ICO renders aren't blank. Its 形 is an outline of the glyph from [Noto Sans JP](https://fonts.google.com/noto/specimen/Noto+Sans+JP) Bold (SIL Open Font License).
 - **Translations:** static text uses `data-ja` / `data-en` attributes, and code uses `t("日本語", "English")` from `src/modules/i18n.js`. `src/tests/i18n.test.js` checks that every string has both languages. Form names have a `labelJa` in `forms.json`; the English `label` is a stored key and must not change. Latin text uses a subset of [Inter](https://rsms.me/inter/) (SIL Open Font License, `src/fonts/inter-LICENSE.txt`); icons are from [Lucide](https://lucide.dev) (ISC).
 
 ## Versioning
