@@ -78,6 +78,21 @@ The script looks each word up in [JMdict](https://www.edrdg.org/jmdict/j_jmdict.
 
 JMdict is the property of the Electronic Dictionary Research and Development Group and is used under the [Creative Commons Attribution-ShareAlike 4.0 licence](https://www.edrdg.org/edrdg/licence.html). Entries added with the script record their JMdict id in the `jmdict` field.
 
+### JLPT levels
+
+Words are tagged `jlpt-n5` to `jlpt-n1` from the JLPT vocabulary lists:
+
+```bash
+$ npm run import-jlpt                          # (re)tag the dictionary's words
+$ npm run import-jlpt -- --add --levels 5,4 --dry-run   # preview adding N5/N4 verbs and adjectives
+```
+
+- **Unofficial levels.** The JLPT no longer publishes official vocabulary lists, so these are Jonathan Waller's widely used reconstructions. A word listed at several levels gets the easiest one.
+- **Matching.** A word matches a list entry by written form, or through JMdict when the list spells it differently (在る / 有る for ある, 綺麗 for きれい). Ambiguous kana such as はく stays untagged rather than guessed.
+- **What `--add` imports.** It brings in only words whose primary sense is a verb or adjective, through the same validated pipeline as `expand-words`. It reports what it skips: unsupported classes such as honorific くださる (v5aru) and 愛する (vs-s), katakana words, and ambiguous entries.
+
+JLPT level data comes from [Jonathan Waller's JLPT resources](https://www.tanos.co.uk/jlpt/) (Creative Commons Attribution), via [open-anki-jlpt-decks](https://github.com/jamsinclair/open-anki-jlpt-decks) (MIT, © 2020 Jamie Sinclair). The source is pinned to a specific commit in `src/scripts/lib/jlpt.js`. Only the level tags are stored in this repository.
+
 ## To-do
 
 - main.js refactor

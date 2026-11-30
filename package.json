@@ -13,6 +13,7 @@
 		"dev": "parcel --dist-dir ./hot-reload-temp",
 		"build": "parcel build --dist-dir ./dist --no-source-maps --public-url ./",
 		"test": "node --test src/tests/*.test.js",
-		"expand-words": "node src/scripts/expandWords.js"
+		"expand-words": "node src/scripts/expandWords.js",
+		"import-jlpt": "node src/scripts/importJlpt.js"
 	}
 }
