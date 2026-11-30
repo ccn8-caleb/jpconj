@@ -1,11 +1,14 @@
-/* Isolated viewport container for extension buttons */
+/* Row of plugin buttons under the drill card (stats, sound, ...) */
 #plugin-dock {
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-    gap: 12px;
-    margin-top: 24px;
-    margin-bottom: 12px;
-    width: 100%;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: center;
+	gap: 8px;
+	margin-top: 16px;
+	width: 100%;
+}
+
+#plugin-dock:empty {
+	display: none;
 }

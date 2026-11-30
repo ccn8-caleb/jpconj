@@ -21,6 +21,7 @@ import {
 import { WORD_LEVEL_SETTING_KEYS } from "./modules/levels.js";
 import { ProgressStore, itemKey } from "./modules/progress.js";
 import { pickNext } from "./modules/scheduler.js";
+import { initThemeToggle } from "./modules/theme.js";
 import { wordId } from "./modules/words.js";
 import { 
 	wordTypeToDisplayText
@@ -95,7 +96,8 @@ function changeVerbBoxFontColor(color) {
 
 function showWord(word) {
 	updateCurrentWord(word);
-	changeVerbBoxFontColor("rgb(232, 232, 232)");
+	// Back to the theme's text colour (a wrong answer sets white over the word-type colour)
+	changeVerbBoxFontColor("");
 	return word;
 }
 
@@ -208,7 +210,7 @@ function updateStatusBoxes(word, entryText) {
 	toggleDisplayNone(statusBox, false);
 
 	if (word.conjugation.validAnswers.some((e) => e == entryText)) {
-		statusBox.style.background = "green";
+		statusBox.style.background = "var(--success)";
 		const subConjugationForm = getSubConjugationForm(word, entryText);
 		document.getElementById("status-text").innerHTML = `Correct${
 			subConjugationForm != null
@@ -227,7 +229,7 @@ function updateStatusBoxes(word, entryText) {
 			word.wordJSON.type
 		);
 
-		statusBox.style.background = "rgb(218, 5, 5)";
+		statusBox.style.background = "var(--danger-strong)";
 		// Assuming validAnswers[0] is the hiragana answer
 		document.getElementById("status-text").innerHTML =
 			(entryText == "" ? "_" : entryText) +
@@ -245,6 +247,7 @@ export class MaxScoreObject {
 }
 
 function initApp() {
+	initThemeToggle(document.getElementById("theme-toggle"));
 	initPlugins();
 	const app = new ConjugationApp(wordData);
 

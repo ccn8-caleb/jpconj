@@ -45,6 +45,7 @@ export class StatsPlugin {
         const statsBtn = document.createElement("button");
         statsBtn.id = "stats-button";
         statsBtn.type = "button";
+        statsBtn.className = "tb-btn";
         statsBtn.textContent = "📊 Stats";
 
         dock.appendChild(statsBtn);

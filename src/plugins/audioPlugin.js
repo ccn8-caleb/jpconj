@@ -121,6 +121,8 @@ export class AudioPlugin {
 		const btn = document.createElement("button");
 		btn.id = "audio-toggle-btn";
 		btn.type = "button";
+		btn.className = "tb-btn";
+		btn.title = "Play a chime and read the answer aloud after each question";
 		this.updateButtonLabel(btn);
 
 		btn.addEventListener("click", (e) => {
@@ -138,12 +140,9 @@ export class AudioPlugin {
 	}
 
 	updateButtonLabel(btn) {
-		if (this.isEnabled) {
-			btn.textContent = "Active 🔊";
-			btn.classList.remove("muted");
-		} else {
-			btn.textContent = "Inactive 🔇";
-			btn.classList.add("muted");
-		}
+		// A toggle button: the label says what it controls, aria-pressed says whether it's on
+		btn.textContent = this.isEnabled ? "🔊 Sound on" : "🔇 Sound off";
+		btn.setAttribute("aria-pressed", String(this.isEnabled));
+		btn.classList.toggle("muted", !this.isEnabled);
 	}
 }

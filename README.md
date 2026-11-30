@@ -20,6 +20,10 @@ $ npm run build
 $ npm test
 ```
 
+## Design
+
+The look follows [Kanji Nexus](https://kanjinexus.concatn8.com/), a sibling concatn8 app: the same colour tokens with light and dark themes, a header with icon buttons, and card surfaces. The theme follows the system setting until you pick one with the header button. Latin text uses a subset of [Inter](https://rsms.me/inter/) (SIL Open Font License, `src/fonts/inter-LICENSE.txt`); icons are from [Lucide](https://lucide.dev) (ISC).
+
 ## Deployment
 
 Pushing to `master` deploys the site to GitHub Pages via `.github/workflows/deploy.yml`. The workflow runs the tests, builds with Parcel and publishes `dist/`. Pull requests are tested and built but not deployed, and a redeploy can be started from the Actions tab ("Run workflow").
