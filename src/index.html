@@ -21,7 +21,8 @@
         <meta property="og:type" content="website" />
         <meta property="og:image" content="./streamlined_screenshot.png">
         <link rel="stylesheet" href="style.css">
-        <link rel="icon" href="./favicon.ico">
+        <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+        <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
         <link rel="apple-touch-icon" href="./apple-touch-icon.png">
         <link rel="manifest" href="./site.webmanifest">
         <script type="module" defer src="main.js"></script>
@@ -29,17 +30,21 @@
     <body>
     <header id="top-bar">
         <div class="brand-group">
-            <img class="brand-badge" src="./apple-touch-icon.png" alt="">
-            <h1 class="brand-title">Katachi <span class="brand-ja" lang="ja">形</span></h1>
-            <span class="brand-tagline">Japanese conjugation practice</span>
+            <img class="brand-badge" src="./favicon.svg" alt="">
+            <h1 class="brand-title" data-ja="カタチ" data-en="Katachi">Katachi</h1>
+            <span class="brand-tagline" data-ja="日本語の活用ドリル" data-en="Japanese conjugation practice">Japanese conjugation practice</span>
         </div>
         <div class="header-actions">
-            <button type="button" id="theme-toggle" class="icon-btn" aria-label="Switch between light and dark theme" title="Light / dark theme">
+            <div class="lang-switch" role="group" data-title-ja="表示言語の切り替え" data-title-en="Interface language">
+                <button type="button" data-set-lang="ja" lang="ja">日本語</button>
+                <button type="button" data-set-lang="en" lang="en">EN</button>
+            </div>
+            <button type="button" id="theme-toggle" class="icon-btn" data-title-ja="ライト/ダークテーマの切り替え" data-title-en="Switch between light and dark theme" aria-label="Switch between light and dark theme" title="Switch between light and dark theme">
                 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/></svg>
             </button>
-            <button type="button" id="options-button" class="icon-btn" aria-label="Options" title="Options">
+            <button type="button" id="options-button" class="icon-btn" data-title-ja="設定" data-title-en="Options" aria-label="Options" title="Options">
                 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
-                <span class="icon-btn-label">Options</span>
+                <span class="icon-btn-label" data-ja="設定" data-en="Options">Options</span>
             </button>
         </div>
     </header>
@@ -48,11 +53,11 @@
             <div id = "main-view">
                 <div id="streak-container">
                         <div id="current-streak" class="streak">
-                            <p>Current Streak</p>
+                            <p data-ja="連続正解" data-en="Current Streak">Current Streak</p>
                             <p id="current-streak-text">0</p>
                         </div>
                         <div id="max-streak" class="streak">
-                            <p>Max Streak</p>
+                            <p data-ja="最高記録" data-en="Max Streak">Max Streak</p>
                             <p id="max-streak-text"> </p>
                         </div>
                         <!-- After both floated counters, so it sits centred between them -->
@@ -70,78 +75,78 @@
                     </div>
                     <div id="status-container">
                         <div id="status-box" class="display-none">
-                            <p id="status-text">Correct</p>
+                            <p id="status-text"></p>
                         </div>
                     </div>
                     <div id="input-container">
-                        <div id="input-tooltip" class="tooltip">Invalid characters. Only Japanese kana and kanji are valid.</div>
-                        <input id="main-text-input" type="text" maxlength="30" aria-label="Answer" enterkeyhint="go">
+                        <div id="input-tooltip" class="tooltip" data-ja="日本語（かな・漢字）で入力してください" data-en="Invalid characters. Only Japanese kana and kanji are valid.">Invalid characters. Only Japanese kana and kanji are valid.</div>
+                        <input id="main-text-input" type="text" maxlength="30" aria-label="Answer" data-title-ja="回答" data-title-en="Answer" enterkeyhint="go">
                     </div>
                     <div id="settings-container">
                         <div id="settings-child-container">
                             <table id="settings-table">
                                 <td style="width:29%"></td>
-                                <td style="width:42%"id="press-any-key-text" class="display-none">Press Enter/Return to continue</td>
+                                <td style="width:42%" id="press-any-key-text" class="display-none">Press Enter/Return to continue</td>
                                 <td style="width:29%"></td>
                             </table>
                         </div>
                     </div>
             </div>
             <div id="options-view" class="display-none">
-                <h2>Options</h2>
+                <h2 data-ja="設定" data-en="Options">Options</h2>
                 <form id="options-form">
                     <div id="non-conjugation-settings">
                         <div class="option-row">
-                            <div class="sub-option-row"><input id="furigana-checkbox" type="checkbox" name="furigana"><label for="furigana-checkbox">Show furigana above kanji</label></div>
+                            <div class="sub-option-row"><input id="furigana-checkbox" type="checkbox" name="furigana"><label for="furigana-checkbox"><span data-ja="漢字にふりがなを表示" data-en="Show furigana above kanji">Show furigana above kanji</span></label></div>
                             <div id="furigana-sub-options" class="option-row options-indent sub-options">
-                                <div class="sub-option-row"><input id="furigana-always-radio" type="radio" name="furiganaTiming" value="always"><label for="furigana-always-radio">always</label></div>
-                                <div class="sub-option-row"><input id="furigana-after-radio" type="radio" name="furiganaTiming" value="after"><label for="furigana-after-radio">only after answering</label></div>
+                                <div class="sub-option-row"><input id="furigana-always-radio" type="radio" name="furiganaTiming" value="always"><label for="furigana-always-radio"><span data-ja="常に" data-en="always">always</span></label></div>
+                                <div class="sub-option-row"><input id="furigana-after-radio" type="radio" name="furiganaTiming" value="after"><label for="furigana-after-radio"><span data-ja="回答後のみ" data-en="only after answering">only after answering</span></label></div>
                             </div>
                         </div>
                         <div class="option-row">
-                            <div class="sub-option-row"><input id="translation-checkbox" type="checkbox" name="translation"><label for="translation-checkbox">Show English translations</label></div>
+                            <div class="sub-option-row"><input id="translation-checkbox" type="checkbox" name="translation"><label for="translation-checkbox"><span data-ja="英訳を表示" data-en="Show English translations">Show English translations</span></label></div>
                             <div id="translation-sub-options" class="option-row options-indent sub-options">
-                                <div class="sub-option-row"><input id="translation-always-radio" type="radio" name="translationTiming" value="always"><label for="translation-always-radio">always</label></div>
-                                <div class="sub-option-row"><input id="translation-after-radio" type="radio" name="translationTiming" value="after"><label for="translation-after-radio">only after answering</label></div>
+                                <div class="sub-option-row"><input id="translation-always-radio" type="radio" name="translationTiming" value="always"><label for="translation-always-radio"><span data-ja="常に" data-en="always">always</span></label></div>
+                                <div class="sub-option-row"><input id="translation-after-radio" type="radio" name="translationTiming" value="after"><label for="translation-after-radio"><span data-ja="回答後のみ" data-en="only after answering">only after answering</span></label></div>
                             </div>
                         </div>
-                        <div class="option-row"><input id="emoji-checkbox" type="checkbox" name="emoji"><label for="emoji-checkbox">Show emojis above conjugation types</label></div>
-                        <div class="option-row"><input id="streak-checkbox" type="checkbox" name="streak"><label for="streak-checkbox">Show current/max streak</label></div>
+                        <div class="option-row"><input id="emoji-checkbox" type="checkbox" name="emoji"><label for="emoji-checkbox"><span data-ja="活用形の上に絵文字を表示" data-en="Show emojis above conjugation types">Show emojis above conjugation types</span></label></div>
+                        <div class="option-row"><input id="streak-checkbox" type="checkbox" name="streak"><label for="streak-checkbox"><span data-ja="連続正解数を表示" data-en="Show current/max streak">Show current/max streak</span></label></div>
                     </div>
                     <div id="conjugation-settings">
                         <hr>
                         <div id="verbs-h3-container">
-                            <input id="verbs-checkbox" type="checkbox" name="verb"><label for="verbs-checkbox"><h3>Verbs</h3></label>
-                            <span id="top-must-choose" class="settings-error-text display-none">*Must choose at least 1 option from this category</span>
+                            <input id="verbs-checkbox" type="checkbox" name="verb"><label for="verbs-checkbox"><h3 data-ja="動詞" data-en="Verbs">Verbs</h3></label>
+                            <span id="top-must-choose" class="settings-error-text display-none" data-ja="※この項目から1つ以上選んでください" data-en="*Must choose at least 1 option from this category">*Must choose at least 1 option from this category</span>
                         </div>
                         <div class="options-indent" id="verb-options-container">
                             <table style="width:100%" class="options-group">
                                 <tr>
-                                    <td><input id="verbu-checkbox" type="checkbox" name="verbu"><label for="verbu-checkbox">う-verbs</label></td>
-                                    <td rowspan="3"class="settings-error-text display-none">*Must choose at least 1 option from this category</td>
+                                    <td><input id="verbu-checkbox" type="checkbox" name="verbu"><label for="verbu-checkbox"><span data-ja="五段動詞（う動詞）" data-en="う-verbs">う-verbs</span></label></td>
+                                    <td rowspan="3" class="settings-error-text display-none" data-ja="※この項目から1つ以上選んでください" data-en="*Must choose at least 1 option from this category">*Must choose at least 1 option from this category</td>
                                 </tr>
-                                <tr><td><input id="verbru-checkbox" type="checkbox" name="verbru"><label for="verbru-checkbox">る-verbs</label></td></tr>
-                                <tr><td><input id="verbirregular-checkbox" type="checkbox" name="verbirregular"><label for="verbirregular-checkbox">Irregular verbs</label></td></tr>
+                                <tr><td><input id="verbru-checkbox" type="checkbox" name="verbru"><label for="verbru-checkbox"><span data-ja="一段動詞（る動詞）" data-en="る-verbs">る-verbs</span></label></td></tr>
+                                <tr><td><input id="verbirregular-checkbox" type="checkbox" name="verbirregular"><label for="verbirregular-checkbox"><span data-ja="不規則動詞（する・来る など）" data-en="Irregular verbs">Irregular verbs</span></label></td></tr>
                             </table>
                             <hr>
                             <div id="verb-conjugation-type-group" class="options-group">
-                            <div id="verb-jlpt-presets" class="jlpt-presets"><span class="jlpt-presets-label">Select by JLPT level:</span></div>
+                            <div id="verb-jlpt-presets" class="jlpt-presets"><span class="jlpt-presets-label" data-ja="JLPTレベルで選択:" data-en="Select by JLPT level:">Select by JLPT level:</span></div>
                             <table style="width:100%" >
                                 <tr>
-                                    <td><input id="verbpresent-checkbox" type="checkbox" name="verbpresent" class="verb-has-variations"><label for="verbpresent-checkbox">Present tense</label></td>
-                                    <td rowspan="3"class="settings-error-text display-none">*Must choose at least 1 option from this category</td>
+                                    <td><input id="verbpresent-checkbox" type="checkbox" name="verbpresent" class="verb-has-variations"><label for="verbpresent-checkbox"><span data-ja="現在形" data-en="Present tense">Present tense</span></label></td>
+                                    <td rowspan="3" class="settings-error-text display-none" data-ja="※この項目から1つ以上選んでください" data-en="*Must choose at least 1 option from this category">*Must choose at least 1 option from this category</td>
                                 </tr>
-                                <tr><td><input id="verbpast-checkbox" type="checkbox" name="verbpast" class="verb-has-variations"><label for="verbpast-checkbox">Past tense</label></td></tr>
-                                <tr><td><input id="verbte-checkbox" type="checkbox" name="verbte"><label for="verbte-checkbox">て-form</label></td></tr>
-                                <tr><td><input id="verbvolitional-checkbox" type="checkbox" name="verbvolitional" class="verb-has-politeness"><label for="verbvolitional-checkbox">Volitional (~よう)</label></td></tr>
+                                <tr><td><input id="verbpast-checkbox" type="checkbox" name="verbpast" class="verb-has-variations"><label for="verbpast-checkbox"><span data-ja="過去形" data-en="Past tense">Past tense</span></label></td></tr>
+                                <tr><td><input id="verbte-checkbox" type="checkbox" name="verbte"><label for="verbte-checkbox"><span data-ja="て形" data-en="て-form">て-form</span></label></td></tr>
+                                <tr><td><input id="verbvolitional-checkbox" type="checkbox" name="verbvolitional" class="verb-has-politeness"><label for="verbvolitional-checkbox"><span data-ja="意向形（〜よう）" data-en="Volitional (~よう)">Volitional (~よう)</span></label></td></tr>
                             </table>
                             <div class="advanced-section">
-                                <div id="advanced-text">ADVANCED</div>
-                                <div class="advanced-option"><input id="verbpassive-checkbox" type="checkbox" name="verbpassive" class="verb-has-variations"><label for="verbpassive-checkbox">Passive (~られる)</label></div>
-                                <div class="advanced-option"><input id="verbcausative-checkbox" type="checkbox" name="verbcausative" class="verb-has-variations"><label for="verbcausative-checkbox">Causative (~させる)</label></div>
-                                <div class="advanced-option"><input id="verbcausativepassive-checkbox" type="checkbox" name="verbcausativepassive" class="verb-has-variations"><label for="verbcausativepassive-checkbox">Causative-Passive (~させられる)</label></div>
-                                <div class="advanced-option"><input id="verbpotential-checkbox" type="checkbox" name="verbpotential" class="verb-has-variations"><label for="verbpotential-checkbox">Potential (~られる/れる)</label></div>
-                                <div class="advanced-option"><input id="verbimperative-checkbox" type="checkbox" name="verbimperative"><label for="verbimperative-checkbox">Imperative (~ろ)</label></div>
+                                <div id="advanced-text" data-ja="上級" data-en="ADVANCED">ADVANCED</div>
+                                <div class="advanced-option"><input id="verbpassive-checkbox" type="checkbox" name="verbpassive" class="verb-has-variations"><label for="verbpassive-checkbox"><span data-ja="受身形（〜られる）" data-en="Passive (~られる)">Passive (~られる)</span></label></div>
+                                <div class="advanced-option"><input id="verbcausative-checkbox" type="checkbox" name="verbcausative" class="verb-has-variations"><label for="verbcausative-checkbox"><span data-ja="使役形（〜させる）" data-en="Causative (~させる)">Causative (~させる)</span></label></div>
+                                <div class="advanced-option"><input id="verbcausativepassive-checkbox" type="checkbox" name="verbcausativepassive" class="verb-has-variations"><label for="verbcausativepassive-checkbox"><span data-ja="使役受身形（〜させられる）" data-en="Causative-Passive (~させられる)">Causative-Passive (~させられる)</span></label></div>
+                                <div class="advanced-option"><input id="verbpotential-checkbox" type="checkbox" name="verbpotential" class="verb-has-variations"><label for="verbpotential-checkbox"><span data-ja="可能形（〜られる／れる）" data-en="Potential (~られる/れる)">Potential (~られる/れる)</span></label></div>
+                                <div class="advanced-option"><input id="verbimperative-checkbox" type="checkbox" name="verbimperative"><label for="verbimperative-checkbox"><span data-ja="命令形（〜ろ）" data-en="Imperative (~ろ)">Imperative (~ろ)</span></label></div>
                             </div>
                             </div>
                             <div id="verb-variations-container">
@@ -149,65 +154,65 @@
                                     <hr>
                                     <table style="width:100%">
                                         <tr>
-                                            <td><input id="verbaffirmative-checkbox" type="checkbox" name="verbaffirmative"><label for="verbaffirmative-checkbox">Affirmative</label></td>
-                                            <td rowspan="2"class="settings-error-text display-none">*Must choose at least 1 option from this category</td>
+                                            <td><input id="verbaffirmative-checkbox" type="checkbox" name="verbaffirmative"><label for="verbaffirmative-checkbox"><span data-ja="肯定" data-en="Affirmative">Affirmative</span></label></td>
+                                            <td rowspan="2" class="settings-error-text display-none" data-ja="※この項目から1つ以上選んでください" data-en="*Must choose at least 1 option from this category">*Must choose at least 1 option from this category</td>
                                         </tr>
-                                        <tr><td><input id="verbnegative-checkbox" type="checkbox" name="verbnegative"><label for="verbnegative-checkbox">Negative</label></td></tr>
+                                        <tr><td><input id="verbnegative-checkbox" type="checkbox" name="verbnegative"><label for="verbnegative-checkbox"><span data-ja="否定" data-en="Negative">Negative</span></label></td></tr>
                                     </table>
                                 </div>
                                 <div id="verb-politeness-container" class="options-group">
                                     <hr>
                                     <table style="width:100%">
                                         <tr>
-                                            <td><input id="verbplain-checkbox" type="checkbox" name="verbplain"><label for="verbplain-checkbox">Plain</label></td>
-                                            <td rowspan="2"class="settings-error-text display-none">*Must choose at least 1 option from this category</td>
+                                            <td><input id="verbplain-checkbox" type="checkbox" name="verbplain"><label for="verbplain-checkbox"><span data-ja="普通形" data-en="Plain">Plain</span></label></td>
+                                            <td rowspan="2" class="settings-error-text display-none" data-ja="※この項目から1つ以上選んでください" data-en="*Must choose at least 1 option from this category">*Must choose at least 1 option from this category</td>
                                         </tr>
-                                        <tr><td><input id="verbpolite-checkbox" type="checkbox" name="verbpolite"><label for="verbpolite-checkbox">Polite</label></td></tr>
+                                        <tr><td><input id="verbpolite-checkbox" type="checkbox" name="verbpolite"><label for="verbpolite-checkbox"><span data-ja="丁寧形" data-en="Polite">Polite</span></label></td></tr>
                                     </table>
                                 </div>
                             </div>
                         </div>
                         <div id="adjectives-h3-container">
-                            <input id="adjectives-checkbox" type="checkbox" name="adjective"><label for="adjectives-checkbox"><h3>Adjectives</h3></label>
+                            <input id="adjectives-checkbox" type="checkbox" name="adjective"><label for="adjectives-checkbox"><h3 data-ja="形容詞" data-en="Adjectives">Adjectives</h3></label>
                         </div>
                         <div class="options-indent" id="adjective-options-container">
                             <table style="width:100%" class="options-group" id="adjective-type-group">
                                 <tr>
-                                    <td><input id="adjectivei-checkbox" type="checkbox" name="adjectivei"><label for="adjectivei-checkbox">い-adjectives</label></td>
-                                    <td rowspan="3"class="settings-error-text display-none">*Must choose at least 1 option from this category</td>
+                                    <td><input id="adjectivei-checkbox" type="checkbox" name="adjectivei"><label for="adjectivei-checkbox"><span data-ja="い形容詞" data-en="い-adjectives">い-adjectives</span></label></td>
+                                    <td rowspan="3" class="settings-error-text display-none" data-ja="※この項目から1つ以上選んでください" data-en="*Must choose at least 1 option from this category">*Must choose at least 1 option from this category</td>
                                 </tr>
-                                <tr><td><input id="adjectivena-checkbox" type="checkbox" name="adjectivena"><label for="adjectivena-checkbox">な-adjectives</label></td></tr>
-                                <tr><td><input id="adjectiveirregular-checkbox" type="checkbox" name="adjectiveirregular"><label for="adjectiveirregular-checkbox">Irregular adjectives</label></td></tr>
+                                <tr><td><input id="adjectivena-checkbox" type="checkbox" name="adjectivena"><label for="adjectivena-checkbox"><span data-ja="な形容詞" data-en="な-adjectives">な-adjectives</span></label></td></tr>
+                                <tr><td><input id="adjectiveirregular-checkbox" type="checkbox" name="adjectiveirregular"><label for="adjectiveirregular-checkbox"><span data-ja="不規則形容詞（いい）" data-en="Irregular adjectives">Irregular adjectives</span></label></td></tr>
                             </table>
                             <hr>
-                            <div id="adjective-jlpt-presets" class="jlpt-presets"><span class="jlpt-presets-label">Select by JLPT level:</span></div>
+                            <div id="adjective-jlpt-presets" class="jlpt-presets"><span class="jlpt-presets-label" data-ja="JLPTレベルで選択:" data-en="Select by JLPT level:">Select by JLPT level:</span></div>
                             <table style="width:100%" class="options-group" id="adjective-conjugation-type-group">
                                 <tr>
-                                    <td><input id="adjectivepresent-checkbox" type="checkbox" name="adjectivepresent" class="adjective-has-variations"><label for="adjectivepresent-checkbox">Present tense</label></td>
-                                    <td rowspan="3"class="settings-error-text display-none">*Must choose at least 1 option from this category</td>
+                                    <td><input id="adjectivepresent-checkbox" type="checkbox" name="adjectivepresent" class="adjective-has-variations"><label for="adjectivepresent-checkbox"><span data-ja="現在形" data-en="Present tense">Present tense</span></label></td>
+                                    <td rowspan="3" class="settings-error-text display-none" data-ja="※この項目から1つ以上選んでください" data-en="*Must choose at least 1 option from this category">*Must choose at least 1 option from this category</td>
                                 </tr>
-                                <tr><td><input id="adjectivepast-checkbox" type="checkbox" name="adjectivepast" class="adjective-has-variations"><label for="adjectivepast-checkbox">Past tense</label></td></tr>
-                                <tr><td><input id="adjectiveadverb-checkbox" type="checkbox" name="adjectiveadverb"><label for="adjectiveadverb-checkbox">Adverb</td></tr>
+                                <tr><td><input id="adjectivepast-checkbox" type="checkbox" name="adjectivepast" class="adjective-has-variations"><label for="adjectivepast-checkbox"><span data-ja="過去形" data-en="Past tense">Past tense</span></label></td></tr>
+                                <tr><td><input id="adjectiveadverb-checkbox" type="checkbox" name="adjectiveadverb"><label for="adjectiveadverb-checkbox"><span data-ja="副詞形（〜く／〜に）" data-en="Adverb">Adverb</span></label></td></tr>
                             </table>
                             <div id="adjective-variations-container">
                                 <div class="options-group">
                                 <hr>
                                 <table style="width:100%">
                                     <tr>
-                                        <td><input id="adjectiveaffirmative-checkbox" type="checkbox" name="adjectiveaffirmative"><label for="adjectiveaffirmative-checkbox">Affirmative</label></td>
-                                        <td rowspan="2"class="settings-error-text display-none">*Must choose at least 1 option from this category</td>
+                                        <td><input id="adjectiveaffirmative-checkbox" type="checkbox" name="adjectiveaffirmative"><label for="adjectiveaffirmative-checkbox"><span data-ja="肯定" data-en="Affirmative">Affirmative</span></label></td>
+                                        <td rowspan="2" class="settings-error-text display-none" data-ja="※この項目から1つ以上選んでください" data-en="*Must choose at least 1 option from this category">*Must choose at least 1 option from this category</td>
                                     </tr>
-                                    <tr><td><input id="adjectivenegative-checkbox" type="checkbox" name="adjectivenegative"><label for="adjectivenegative-checkbox">Negative</label></td></tr>
+                                    <tr><td><input id="adjectivenegative-checkbox" type="checkbox" name="adjectivenegative"><label for="adjectivenegative-checkbox"><span data-ja="否定" data-en="Negative">Negative</span></label></td></tr>
                                 </table>
                                 </div>
                                 <div class="options-group">
                                 <hr>
                                 <table style="width:100%">
                                     <tr>
-                                        <td><input id="adjectiveplain-checkbox" type="checkbox" name="adjectiveplain"><label for="adjectiveplain-checkbox">Plain</label></td>
-                                        <td rowspan="2"class="settings-error-text display-none">*Must choose at least 1 option from this category</td>
+                                        <td><input id="adjectiveplain-checkbox" type="checkbox" name="adjectiveplain"><label for="adjectiveplain-checkbox"><span data-ja="普通形" data-en="Plain">Plain</span></label></td>
+                                        <td rowspan="2" class="settings-error-text display-none" data-ja="※この項目から1つ以上選んでください" data-en="*Must choose at least 1 option from this category">*Must choose at least 1 option from this category</td>
                                     </tr>
-                                    <tr><td><input id="adjectivepolite-checkbox" type="checkbox" name="adjectivepolite"><label for="adjectivepolite-checkbox">Polite</label></td></tr>
+                                    <tr><td><input id="adjectivepolite-checkbox" type="checkbox" name="adjectivepolite"><label for="adjectivepolite-checkbox"><span data-ja="丁寧形" data-en="Polite">Polite</span></label></td></tr>
                                 </table>
                                 </div>
                             </div>
@@ -215,34 +220,43 @@
                     </div>
                     <div id="jlpt-settings">
                         <hr>
-                        <h3>JLPT vocabulary</h3>
-                        <p class="options-note">Drill words from these JLPT levels (unofficial lists). Conjugation levels are shown beside each form above.</p>
+                        <h3 data-ja="JLPTの語彙" data-en="JLPT vocabulary">JLPT vocabulary</h3>
+                        <p class="options-note" data-ja="出題する単語のJLPTレベル（非公式リスト）。活用形のレベルは上の各項目に表示しています。" data-en="Drill words from these JLPT levels (unofficial lists). Conjugation levels are shown beside each form above.">Drill words from these JLPT levels (unofficial lists). Conjugation levels are shown beside each form above.</p>
                         <div class="options-indent">
                             <table style="width:100%" class="options-group">
                                 <tr>
                                     <td><input id="jlptn5-checkbox" type="checkbox" name="jlptn5"><label for="jlptn5-checkbox">N5</label></td>
-                                    <td rowspan="3" class="settings-error-text display-none">*Must choose at least 1 option from this category</td>
+                                    <td rowspan="3" class="settings-error-text display-none" data-ja="※この項目から1つ以上選んでください" data-en="*Must choose at least 1 option from this category">*Must choose at least 1 option from this category</td>
                                 </tr>
                                 <tr><td><input id="jlptn4-checkbox" type="checkbox" name="jlptn4"><label for="jlptn4-checkbox">N4</label></td></tr>
                                 <tr><td><input id="jlptn3-checkbox" type="checkbox" name="jlptn3"><label for="jlptn3-checkbox">N3</label></td></tr>
                                 <tr><td><input id="jlptn2-checkbox" type="checkbox" name="jlptn2"><label for="jlptn2-checkbox">N2</label></td></tr>
                                 <tr><td><input id="jlptn1-checkbox" type="checkbox" name="jlptn1"><label for="jlptn1-checkbox">N1</label></td></tr>
-                                <tr><td><input id="jlptnone-checkbox" type="checkbox" name="jlptnone"><label for="jlptnone-checkbox">Not on the JLPT lists</label></td></tr>
+                                <tr><td><input id="jlptnone-checkbox" type="checkbox" name="jlptnone"><label for="jlptnone-checkbox"><span data-ja="JLPTリスト外" data-en="Not on the JLPT lists">Not on the JLPT lists</span></label></td></tr>
                             </table>
                         </div>
                     </div>
-                    <p id="no-questions-error" class="display-none" role="alert">No questions match these settings. Try including more JLPT levels or word types.</p>
+                    <p id="no-questions-error" class="display-none" role="alert" data-ja="この設定に合う問題がありません。JLPTレベルや品詞を増やしてください。" data-en="No questions match these settings. Try including more JLPT levels or word types.">No questions match these settings. Try including more JLPT levels or word types.</p>
                     <div id="back-button-container">
-                        <button type="submit" id="back-button">Back ↩</button>
+                        <button type="submit" id="back-button" data-ja="戻る ↩" data-en="Back ↩">Back ↩</button>
                     </div>    
                 </form>
             </div>
         </div>
         <div id="credits-section" class="display-none">
-            <p class="footer-text app-version"><span id="app-version-label">Katachi</span> · <a href="https://github.com/ccn8-caleb/jpconj/blob/master/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a></p>
-            <p class="footer-text">Katachi is a fork of <a href="https://github.com/baileysnyder/japanese-conjugation" target="_blank" rel="noopener">Japanese Conjugation Practice</a> by Bailey Snyder.</p>
-            <p class="footer-text">This version's <a href="https://github.com/ccn8-caleb/jpconj" target="_blank" rel="noopener">source code</a> is available under the GPL-3.0 license.</p>
-            <p class="footer-text">Word data from <a href="https://www.edrdg.org/jmdict/j_jmdict.html" target="_blank" rel="noopener">JMdict</a> (EDRDG, CC BY-SA 4.0). JLPT levels from <a href="https://www.tanos.co.uk/jlpt/" target="_blank" rel="noopener">Jonathan Waller's JLPT lists</a> (CC BY).</p>
+            <p class="footer-text app-version"><span id="app-version-label">Katachi</span> · <a href="https://github.com/ccn8-caleb/jpconj/blob/master/CHANGELOG.md" target="_blank" rel="noopener" data-ja="変更履歴" data-en="Changelog">Changelog</a></p>
+            <p class="footer-text">
+                <span class="i18n-en">Katachi is a fork of <a href="https://github.com/baileysnyder/japanese-conjugation" target="_blank" rel="noopener">Japanese Conjugation Practice</a> by Bailey Snyder.</span>
+                <span class="i18n-ja" lang="ja">カタチは、Bailey Snyder による <a href="https://github.com/baileysnyder/japanese-conjugation" target="_blank" rel="noopener">Japanese Conjugation Practice</a> のフォークです。</span>
+            </p>
+            <p class="footer-text">
+                <span class="i18n-en">This version's <a href="https://github.com/ccn8-caleb/jpconj" target="_blank" rel="noopener">source code</a> is available under the GPL-3.0 license.</span>
+                <span class="i18n-ja" lang="ja">このバージョンの<a href="https://github.com/ccn8-caleb/jpconj" target="_blank" rel="noopener">ソースコード</a>は GPL-3.0 ライセンスで公開しています。</span>
+            </p>
+            <p class="footer-text">
+                <span class="i18n-en">Word data from <a href="https://www.edrdg.org/jmdict/j_jmdict.html" target="_blank" rel="noopener">JMdict</a> (EDRDG, CC BY-SA 4.0). JLPT levels from <a href="https://www.tanos.co.uk/jlpt/" target="_blank" rel="noopener">Jonathan Waller's JLPT lists</a> (CC BY).</span>
+                <span class="i18n-ja" lang="ja">単語データ：<a href="https://www.edrdg.org/jmdict/j_jmdict.html" target="_blank" rel="noopener">JMdict</a>（EDRDG、CC BY-SA 4.0）。JLPTレベル：<a href="https://www.tanos.co.uk/jlpt/" target="_blank" rel="noopener">Jonathan Waller の JLPT リスト</a>（CC BY）。</span>
+            </p>
         </div>
     </div>
     </body>

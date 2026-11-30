@@ -11,7 +11,7 @@ stats page, sync) ships.
 
 ## [0.9.0] — 2026-11-30 — Katachi
 
-The first release under the new name. Katachi (形, "form") is a fork of
+The first release under the new name: **Katachi** in English, **カタチ** in Japanese. Katachi (形, "form") is a fork of
 [Japanese Conjugation Practice](https://github.com/baileysnyder/japanese-conjugation) by
 Bailey Snyder; this entry covers everything since the fork.
 
@@ -27,6 +27,12 @@ Bailey Snyder; this entry covers everything since the fork.
   months. A label shows why each question was chosen (New, Review, Again, Practice).
 - **Stats:** all-time accuracy now includes each question's mastery and next review, and
   older stats are imported.
+- **日本語 / EN switch** in the header, as in the other concatn8 apps. The whole interface is
+  translated (question chips, options, messages, stats); the default follows the browser
+  language, and the choice is remembered. Word meanings stay in English (JMdict).
+- **Emblem:** 形 on a white tile with a gold "ending" tile docked to its corner (a stem
+  plus an ending, as in 書 + く → き・か・け), on the family's rounded gradient square in
+  emerald. Used for the tab icon, header, home-screen and Android (maskable) icons.
 - **Light and dark themes,** following the system setting until chosen in the header.
 - **Version and changelog** link under the options.
 - **Word tools:** `npm run expand-words` and `npm run import-jlpt` add words from JMdict and

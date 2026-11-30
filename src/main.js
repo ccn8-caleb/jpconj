@@ -35,13 +35,16 @@ import {
 	getAllConjugations,
 	getSubConjugationForm,
 } from "./modules/questionBuilder.js";
-import { getForm } from "./modules/forms.js";
+import { getForm, formLabel } from "./modules/forms.js";
+import { t, initLangSwitch, onLangChange } from "./modules/i18n.js";
 import { furiganaHtml } from "./modules/words.js";
 
 const isTouch = "ontouchstart" in window || navigator.msMaxTouchPoints > 0;
-document.getElementById("press-any-key-text").textContent = isTouch
-	? "Tap or press Enter to continue"
-	: "Press Enter/Return to continue";
+function updatePressAnyKeyText() {
+	document.getElementById("press-any-key-text").textContent = isTouch
+		? t("タップまたは Enter で次へ", "Tap or press Enter to continue")
+		: t("Enter キーで次へ", "Press Enter/Return to continue");
+}
 
 // While the result is showing, the answer box keeps focus (so an on-screen keyboard stays open
 // for the next question) but is locked: typing is ignored and Enter moves on.
@@ -68,21 +71,21 @@ function conjugationInquiryFormatting(conjugation) {
 	// How each form is labelled comes from the form registry (data/forms.json)
 	const form = getForm(conjugation.type);
 	if (form?.display === "chip") {
-		newString += createInquiryText(form.label, form.emoji);
+		newString += createInquiryText(formLabel(form), form.emoji);
 	} else if (form?.display === "text") {
-		newString += form.label;
+		newString += formLabel(form);
 	}
 
 	// This used to also add "Affirmative" text when affirmative was true, but it was a little redundant.
 	// Now it only adds "Negative" text when affirmative is false.
 	if (conjugation.affirmative === false) {
-		newString += createInquiryText("Negative", "🚫");
+		newString += createInquiryText(t("否定", "Negative"), "🚫");
 	}
 
 	if (conjugation.polite === true) {
-		newString += createInquiryText("Polite", "👔");
+		newString += createInquiryText(t("丁寧", "Polite"), "👔");
 	} else if (conjugation.polite === false) {
-		newString += createInquiryText("Plain", "👪");
+		newString += createInquiryText(t("普通", "Plain"), "👪");
 	}
 
 	return newString;
@@ -102,15 +105,23 @@ function showWord(word) {
 	return word;
 }
 
-const SRS_STATUS_TEXT = Object.freeze({ new: "New", review: "Review", relearn: "Again", ahead: "Practice" });
+const SRS_STATUS_TEXT = Object.freeze({
+	new: () => t("新規", "New"),
+	review: () => t("復習", "Review"),
+	relearn: () => t("もう一度", "Again"),
+	ahead: () => t("練習", "Practice"),
+});
 
 function updateSrsStatus(reason, counts) {
 	const status = document.getElementById("srs-status");
 	if (!status) return;
 	const due = counts.review + counts.relearn;
-	status.textContent = `${SRS_STATUS_TEXT[reason]}${due ? ` · ${due} due` : ""}`;
+	status.textContent = `${SRS_STATUS_TEXT[reason]()}${due ? t(` · 復習待ち ${due}`, ` · ${due} due`) : ""}`;
 	status.dataset.reason = reason;
 }
+
+// Names of alternative answers worth pointing out (see getSubConjugationForm)
+const SUB_FORM_LABELS = { "ら-omitted short form": () => t("ら抜き言葉", "ら-omitted short form") };
 
 function updateCurrentWord(word) {
 	// Caution: verb-box is controlled using a combination of the background-none class and setting style.background directly.
@@ -213,10 +224,10 @@ function updateStatusBoxes(word, entryText) {
 	if (word.conjugation.validAnswers.some((e) => e == entryText)) {
 		statusBox.style.background = "var(--success)";
 		const subConjugationForm = getSubConjugationForm(word, entryText);
-		document.getElementById("status-text").innerHTML = `Correct${
+		document.getElementById("status-text").innerHTML = `${t("正解", "Correct")}${
 			subConjugationForm != null
 				? '<span class="sub-conjugation-indicator">(' +
-				  subConjugationForm +
+				  (SUB_FORM_LABELS[subConjugationForm]?.() ?? subConjugationForm) +
 				  ")</span>"
 				: ""
 		}<br>${entryText} ○`;
@@ -248,6 +259,8 @@ export class MaxScoreObject {
 }
 
 function initApp() {
+	initLangSwitch();
+	updatePressAnyKeyText();
 	initThemeToggle(document.getElementById("theme-toggle"));
 	document.getElementById("app-version-label").textContent = `${APP_NAME} ${versionLabel()}`;
 	initPlugins();
@@ -313,6 +326,7 @@ class ConjugationApp {
 
 		optionsMenuInit();
 		initJlptOptions(words);
+		onLangChange(() => this.onLanguageChanged());
 		// The "no questions" message only applies to the settings it was shown for
 		document
 			.getElementById("options-form")
@@ -363,6 +377,21 @@ class ConjugationApp {
 		}
 
 		eventBus.emit("screen:changed", { screen: "question" });
+	}
+
+	// Re-renders the text that code (rather than markup) put on screen
+	onLanguageChanged() {
+		updatePressAnyKeyText();
+		const word = this.state.currentWord;
+		if (word) {
+			document.getElementById("conjugation-inquiry-text").innerHTML = conjugationInquiryFormatting(word.conjugation);
+			if (this.state.activeScreen === SCREENS.results) {
+				updateStatusBoxes(word, this.state.lastEntry ?? "");
+			}
+		}
+		if (this.state.lastPick) updateSrsStatus(this.state.lastPick.reason, this.state.lastPick.counts);
+		if (this.state.activeScreen === SCREENS.settings) showHideOptionsAndCheckErrors();
+		eventBus.emit("lang:changed", {});
 	}
 
 	// Handle generic keydown events that aren't targeting a specific element
@@ -433,6 +462,7 @@ class ConjugationApp {
 
 			// Keep focus (blurring or disabling the box would close an on-screen keyboard); lock it instead
 			setAnswerLocked(mainInput, true);
+			this.state.lastEntry = inputValue;
 			updateStatusBoxes(this.state.currentWord, inputValue);
 			// If the furigana or translation were made transparent during the question, make them visible now
 			showFurigana(this.state.settings.furigana, false);
@@ -644,6 +674,7 @@ class ConjugationApp {
 			lastGroupKey: this.state.lastGroupKey,
 		});
 		this.state.currentWord = showWord(item);
+		this.state.lastPick = { reason, counts };
 		updateSrsStatus(reason, counts);
 		eventBus.emit("question:shown", { word: item, reason, counts });
 	}

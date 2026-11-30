@@ -1,5 +1,6 @@
 import { PARTS_OF_SPEECH } from "./constants.js";
 import { formsFor, settingKey } from "./modules/forms.js";
+import { t } from "./modules/i18n.js";
 import { maxScoreIndexFor } from "./modules/scores.js";
 import {
 	keepsWord,
@@ -212,7 +213,7 @@ function optionsGroupCheckError(groupElement) {
 	checkInputsAndToggleError(
 		inputs,
 		errorElement,
-		"*Must choose at least 1 option from this category",
+		t("※この項目から1つ以上選んでください", "*Must choose at least 1 option from this category"),
 		false
 	);
 }
@@ -235,7 +236,7 @@ function verbAndAdjCheckError() {
 	checkInputsAndToggleError(
 		inputs,
 		errorElement,
-		"*Must choose at least 1 option from this category",
+		t("※この項目から1つ以上選んでください", "*Must choose at least 1 option from this category"),
 		false
 	);
 }
@@ -284,7 +285,7 @@ function verbPresAffPlainCheckError() {
 		toggleError(
 			true,
 			errorElement,
-			"*Invalid combination: present, affirmative, plain"
+			t("※この組み合わせ（現在・肯定・普通形）は辞書形と同じため選べません", "*Invalid combination: present, affirmative, plain")
 		);
 		// These inputs could be hidden because the parent "Verb" option is unchecked, so check to enable back button
 		checkToEnableBackButton();
@@ -311,7 +312,7 @@ function adjPresAffPlainCheckError() {
 		toggleError(
 			true,
 			errorElement,
-			"*Invalid combination: い/irregular, present, affirmative, plain"
+			t("※この組み合わせ（い形容詞・不規則・現在・肯定・普通形）は辞書形と同じため選べません", "*Invalid combination: い/irregular, present, affirmative, plain")
 		);
 		// element could be hidden because verb is unchecked, so check to enable back button
 		checkToEnableBackButton();
@@ -772,7 +773,9 @@ export function initJlptOptions(wordData) {
 			button.type = "button";
 			button.className = "jlpt-preset";
 			button.textContent = `N${level}`;
-			button.title = `Select the ${partOfSpeech} conjugations up to JLPT N${level}`;
+			button.dataset.titleJa = `JLPT N${level}までの${partOfSpeech === "verb" ? "動詞" : "形容詞"}の活用形を選択`;
+			button.dataset.titleEn = `Select the ${partOfSpeech} conjugations up to JLPT N${level}`;
+			button.title = t(button.dataset.titleJa, button.dataset.titleEn);
 			button.addEventListener("click", () => {
 				const keep = new Set(formsUpToLevel(partOfSpeech, level).map((f) => settingKey(partOfSpeech, f)));
 				for (const form of formsFor(partOfSpeech)) {

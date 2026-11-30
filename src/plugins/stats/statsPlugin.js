@@ -1,6 +1,9 @@
 import "./statsPlugin.css";
 import { StatsManager } from "./statsManager.js";
 import { MAX_BOX, MINUTE, HOUR, DAY } from "../../modules/scheduler.js";
+import { t } from "../../modules/i18n.js";
+import { getForm, formLabel } from "../../modules/forms.js";
+import { wordTypeToDisplayText } from "../../modules/index.js";
 
 const statsManager = new StatsManager();
 
@@ -8,10 +11,10 @@ const statsManager = new StatsManager();
 function describeDue(due, now = Date.now()) {
 	if (due === undefined) return "–";
 	const wait = due - now;
-	if (wait <= 0) return "now";
-	if (wait < HOUR) return `in ${Math.ceil(wait / MINUTE)} min`;
-	if (wait < DAY) return `in ${Math.round(wait / HOUR)} h`;
-	return `in ${Math.round(wait / DAY)} d`;
+	if (wait <= 0) return t("今", "now");
+	if (wait < HOUR) return t(`${Math.ceil(wait / MINUTE)}分後`, `in ${Math.ceil(wait / MINUTE)} min`);
+	if (wait < DAY) return t(`${Math.round(wait / HOUR)}時間後`, `in ${Math.round(wait / HOUR)} h`);
+	return t(`${Math.round(wait / DAY)}日後`, `in ${Math.round(wait / DAY)} d`);
 }
 
 /** Mastery as "box/max", e.g. "3/7"; "–" for counts imported from older versions */
@@ -29,6 +32,12 @@ export class StatsPlugin {
 		});
 
 		// Inject button and set up UI overlays once core app boots
+		// Keep the dock button's label in the interface language
+		eventBus.on("lang:changed", () => {
+			const button = document.getElementById("stats-button");
+			if (button) button.textContent = t("📊 統計", "📊 Stats");
+		});
+
 		eventBus.on("app:init", ({ app }) => {
 			// All-time statistics are the app's learning progress (modules/progress.js)
 			statsManager.attach(app.progress, (id) => app.wordsById?.get(id));
@@ -46,7 +55,7 @@ export class StatsPlugin {
         statsBtn.id = "stats-button";
         statsBtn.type = "button";
         statsBtn.className = "tb-btn";
-        statsBtn.textContent = "📊 Stats";
+        statsBtn.textContent = t("📊 統計", "📊 Stats");
 
         dock.appendChild(statsBtn);
 
@@ -62,7 +71,7 @@ export class StatsPlugin {
     exportToCSV() {
 		const data = statsManager.getAggregateBreakdown();
 		if (data.length === 0) {
-			alert("No data available to export.");
+			alert(t("書き出すデータがありません。", "No data available to export."));
 			return;
 		}
 
@@ -141,10 +150,10 @@ export class StatsPlugin {
 				(item) => `
 			<tr class="${item.percentage < 70 ? "low-accuracy" : ""}">
 				<td><strong>${item.wordBase}</strong></td>
-				<td>${item.partOfSpeech}</td>
-				<td>${item.conjugationType}</td>
-				<td>${item.polite}</td>
-				<td>${item.affirmative}</td>
+				<td>${item.partOfSpeech ? wordTypeToDisplayText(item.partOfSpeech) : ""}</td>
+				<td>${getForm(item.conjugationType) ? formLabel(getForm(item.conjugationType)) : item.conjugationType}</td>
+				<td>${{ polite: t("丁寧", "polite"), plain: t("普通", "plain") }[item.polite] ?? "–"}</td>
+				<td>${{ affirmative: t("肯定", "affirmative"), negative: t("否定", "negative") }[item.affirmative] ?? "–"}</td>
 				<td>${item.percentage}%</td>
 				<td>${item.correct}/${item.total}</td>
 				<td>${describeBox(item.box)}</td>
@@ -156,26 +165,26 @@ export class StatsPlugin {
 
 		modal.innerHTML = `
 			<div class="stats-modal-content">
-				<h2>Conjugation Statistics</h2>
-				<p><strong>Session Accuracy:</strong> ${session.percentage}% (${session.correct}/${session.total})</p>
+				<h2>${t("活用の統計", "Conjugation Statistics")}</h2>
+				<p><strong>${t("今回の正答率", "Session Accuracy")}:</strong> ${session.percentage}% (${session.correct}/${session.total})</p>
 				
-				<h3>All-Time Accuracy by Word & Form</h3>
+				<h3>${t("単語・活用形ごとの累計正答率", "All-Time Accuracy by Word & Form")}</h3>
 				${
 					aggregates.length === 0
-						? "<p>No data recorded yet. Start practicing!</p>"
+						? `<p>${t("まだ記録がありません。練習を始めましょう！", "No data recorded yet. Start practicing!")}</p>`
 						: `
 					<table class="stats-table">
 						<thead>
 							<tr>
-								<th>Word</th>
-								<th>Type</th>
-								<th>Form</th>
-								<th>Polite</th>
-								<th>Polarity</th>
-								<th>Accuracy</th>
-								<th>Count</th>
-								<th title="Spaced-repetition box: higher means reviewed less often">Mastery</th>
-								<th>Next review</th>
+								<th>${t("単語", "Word")}</th>
+								<th>${t("品詞", "Type")}</th>
+								<th>${t("活用形", "Form")}</th>
+								<th>${t("丁寧さ", "Polite")}</th>
+								<th>${t("肯否", "Polarity")}</th>
+								<th>${t("正答率", "Accuracy")}</th>
+								<th>${t("回数", "Count")}</th>
+								<th title="${t("間隔反復の段階：高いほど復習の間隔が長い", "Spaced-repetition box: higher means reviewed less often")}">${t("習熟度", "Mastery")}</th>
+								<th>${t("次の復習", "Next review")}</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -186,9 +195,9 @@ export class StatsPlugin {
 				}
 
 				<div class="stats-modal-actions" style="margin-top: 20px; display: flex; gap: 10px; justify-content: flex-end;">
-					<button id="export-csv-btn" class="stats-action-btn">Export CSV</button>
-					<button id="reset-stats-btn" class="stats-action-btn danger">Reset All Stats</button>
-					<button id="close-stats-btn" class="stats-action-btn primary">Close</button>
+					<button id="export-csv-btn" class="stats-action-btn">${t("CSVを書き出す", "Export CSV")}</button>
+					<button id="reset-stats-btn" class="stats-action-btn danger">${t("統計をすべてリセット", "Reset All Stats")}</button>
+					<button id="close-stats-btn" class="stats-action-btn primary">${t("閉じる", "Close")}</button>
 				</div>
 			</div>
 		`;
@@ -202,7 +211,7 @@ export class StatsPlugin {
 
 		document.getElementById("reset-stats-btn").addEventListener("click", (evt) => {
 			evt.stopPropagation();
-			if (confirm("Reset all saved statistics and learning progress? Every question will be treated as new.")) {
+			if (confirm(t("保存された統計と学習の進み具合をすべてリセットしますか？すべての問題が新規に戻ります。", "Reset all saved statistics and learning progress? Every question will be treated as new."))) {
 				statsManager.resetAllData();
 				modal.remove();
 				this.showStatsOverlay(app);

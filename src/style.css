@@ -139,12 +139,6 @@ a {
 	text-overflow: ellipsis;
 }
 
-.brand-ja {
-	font-weight: 700;
-	color: var(--accent-primary);
-	margin-left: 2px;
-}
-
 .brand-tagline {
 	font-size: 12.5px;
 	color: var(--text-muted);
@@ -164,6 +158,42 @@ a {
 	align-items: center;
 	gap: 6px;
 	flex-shrink: 0;
+}
+
+/* 日本語 | EN switch, as in the other concatn8 apps */
+.lang-switch {
+	display: inline-flex;
+	border: 1px solid var(--border-color);
+	border-radius: 9px;
+	overflow: hidden;
+	flex-shrink: 0;
+	height: 36px;
+}
+
+.lang-switch button {
+	border: none;
+	background: transparent;
+	color: var(--text-muted);
+	font-size: 12px;
+	font-weight: 700;
+	padding: 0 10px;
+	cursor: pointer;
+}
+
+.lang-switch button.active {
+	background: var(--accent-primary);
+	color: #ffffff;
+}
+
+.lang-switch button:focus-visible {
+	outline: 2px solid var(--accent-primary);
+	outline-offset: -2px;
+}
+
+/* Rich text with links: one span per language */
+html[data-lang="ja"] .i18n-en,
+html:not([data-lang="ja"]) .i18n-ja {
+	display: none;
 }
 
 .icon {

@@ -1,5 +1,6 @@
 // src/plugins/audioPlugin.js
 import "./audioPlugin.css";
+import { t } from "../modules/i18n.js";
 
 const AUDIO_PREF_KEY = "jconj_audio_enabled";
 
@@ -23,6 +24,12 @@ export class AudioPlugin {
 			if (primaryAnswer) {
 				this.speakJapanese(primaryAnswer);
 			}
+		});
+
+		// Keep the button's label in the interface language
+		eventBus.on("lang:changed", () => {
+			const btn = document.getElementById("audio-toggle-btn");
+			if (btn) this.updateButtonLabel(btn);
 		});
 
 		// Inject UI toggle into #plugin-dock
@@ -122,7 +129,7 @@ export class AudioPlugin {
 		btn.id = "audio-toggle-btn";
 		btn.type = "button";
 		btn.className = "tb-btn";
-		btn.title = "Play a chime and read the answer aloud after each question";
+
 		this.updateButtonLabel(btn);
 
 		btn.addEventListener("click", (e) => {
@@ -141,7 +148,8 @@ export class AudioPlugin {
 
 	updateButtonLabel(btn) {
 		// A toggle button: the label says what it controls, aria-pressed says whether it's on
-		btn.textContent = this.isEnabled ? "🔊 Sound on" : "🔇 Sound off";
+		btn.textContent = this.isEnabled ? t("🔊 音声オン", "🔊 Sound on") : t("🔇 音声オフ", "🔇 Sound off");
+		btn.title = t("回答後にチャイムを鳴らし、答えを読み上げます", "Play a chime and read the answer aloud after each question");
 		btn.setAttribute("aria-pressed", String(this.isEnabled));
 		btn.classList.toggle("muted", !this.isEnabled);
 	}
