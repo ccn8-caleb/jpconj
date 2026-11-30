@@ -52,6 +52,7 @@ import {
 	showSessionSummary,
 	updateSessionBanner,
 } from "./reviewPanel.js";
+import { StatsPage, clearLegacyStats } from "./statsPage.js";
 
 const isTouch = "ontouchstart" in window || navigator.msMaxTouchPoints > 0;
 function updatePressAnyKeyText() {
@@ -73,6 +74,7 @@ const SCREENS = Object.freeze({
 	// Incorrect and correct answers are considered the same "results" screen
 	results: 1,
 	settings: 2,
+	stats: 3,
 });
 
 function conjugationInquiryFormatting(conjugation) {
@@ -349,6 +351,7 @@ class ConjugationApp {
 		optionsMenuInit();
 		initJlptOptions(words);
 		initReviewButton(() => this.openReview());
+		this.initStatsPage();
 		initSessionBanner(() => this.endSession());
 		onLangChange(() => this.onLanguageChanged());
 		// The "no questions" message only applies to the settings it was shown for
@@ -728,6 +731,57 @@ class ConjugationApp {
 			this.state.settings,
 			this.state.completeWordList
 		);
+	}
+
+	// ------------------------------------------------------------------ stats page
+
+	initStatsPage() {
+		this.statsPage = new StatsPage({
+			attempts: () => this.attempts.all(),
+			progress: this.progress,
+			lookup: (id) => this.wordsById.get(id),
+			isQuestion: (key) => this.questionsByKey.has(key),
+			reviewKeys: (keys) =>
+				this.startSession(
+					new DrillSession(pickQuestions([], { priority: keys.map((k) => this.questionsByKey.get(k)) }), { kind: "leeches" })
+				),
+			resetAll: async () => {
+				this.progress.reset();
+				clearLegacyStats();
+				await this.attempts.clear();
+			},
+			onClose: () => this.closeStatsPage(),
+		});
+		const dock = document.getElementById("plugin-dock");
+		if (!dock || document.getElementById("stats-button")) return;
+		const button = document.createElement("button");
+		button.id = "stats-button";
+		button.type = "button";
+		button.className = "tb-btn";
+		const text = () => (button.textContent = t("📊 統計", "📊 Stats"));
+		text();
+		onLangChange(text);
+		button.addEventListener("click", (e) => {
+			e.stopPropagation();
+			this.openStatsPage();
+		});
+		const review = document.getElementById("review-button");
+		if (review) review.after(button);
+		else dock.prepend(button);
+	}
+
+	openStatsPage() {
+		if (this.state.activeScreen === SCREENS.stats) return;
+		this.state.screenBeforeStats = this.state.activeScreen;
+		this.state.activeScreen = SCREENS.stats;
+		toggleDisplayNone(document.getElementById("main-view"), true);
+		this.statsPage.show();
+	}
+
+	closeStatsPage() {
+		this.state.activeScreen = this.state.screenBeforeStats ?? SCREENS.question;
+		toggleDisplayNone(document.getElementById("main-view"), false);
+		this.refocusInput();
 	}
 
 	// ------------------------------------------------------------------ mistake review

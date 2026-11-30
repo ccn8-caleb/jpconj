@@ -1,4 +1,4 @@
-/* Row of plugin buttons under the drill card (stats, sound, ...) */
+/* Row of plugin buttons under the drill card (review, stats, sound, ...) */
 #plugin-dock {
 	display: flex;
 	flex-wrap: wrap;

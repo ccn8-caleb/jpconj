@@ -77,8 +77,8 @@ Every question (a word in one form, e.g. 食べる, past, negative, polite) has 
   2. Questions due for review, with new questions mixed in about a quarter of the time.
   3. New questions.
   4. If everything has been seen, the questions coming due soonest.
-- **What you see.** The label between the streak counters says why a question was chosen (New, Review, Again or Practice) and how many are due. The Stats window shows each question's accuracy, mastery box and next review.
-- **Older data.** All-time counts from older versions of the stats plugin are imported once.
+- **What you see.** The label between the streak counters says why a question was chosen (New, Review, Again or Practice) and how many are due. The stats page lists each question's accuracy, mastery box and next review.
+- **Older data.** All-time counts from the old stats plugin are imported once.
 
 Wrong answers are diagnosed by `src/modules/diagnosis.js`, which conjugates the word every other plausible way (other politeness/polarity, other forms, the other verb class, other て/た sound changes and vowel rows, swapped い/な rules) and reports which one was typed; `src/modules/diagnosisText.js` turns that into a one-line hint. Every answer is logged to IndexedDB by `src/modules/attempts.js` (`{ at, key, answer, correct, kind, detail, ms, session }`, at most 100,000).
 
@@ -87,6 +87,18 @@ Wrong answers are diagnosed by `src/modules/diagnosis.js`, which conjugates the 
 - **Weak spots:** each diagnosed mistake is mapped to a pattern id, such as `sound:いて`, `class:godan-as-ichidan`, `row:a`, `form:passive|potential` or `adj:na-as-i`. `weakSpotFilter(id)` picks every question of that kind in the dictionary, so a drill reaches words the learner hasn't missed yet.
 
 A `DrillSession` runs up to 20 questions. A missed question is requeued two places later, at most twice. Session answers are scheduled and logged like any other.
+
+**The stats page** (📊 Stats; `src/statsPage.js`, numbers from `src/modules/stats.js`) is drawn from the attempt log and the progress store. Charts are plain SVG with hover tooltips, and each has a table view. It shows:
+- today's answers, the day streak, reviews due now and questions mastered (box 5 or higher);
+- a 26-week heatmap of answers per day;
+- for a chosen period (7, 30 or 90 days, or all time):
+  - answers, accuracy and median answer time;
+  - accuracy over time, by day or by week;
+  - accuracy by form;
+  - kinds of mistakes;
+  - leeches (questions missed three or more times), with a button to review them;
+- a 14-day forecast of reviews coming due;
+- every question's record, with CSV export and a button that deletes all progress and history.
 
 Plugins can listen for `question:shown` (`{ word, reason, counts }`; during a session `reason` is `"session"` and `counts` is null) and `answer:submitted` on the event bus.
 

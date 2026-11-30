@@ -9,6 +9,29 @@ the version under the app's options and in `<meta name="app-version">`.
 number only moves for a milestone called out on purpose: 1.0.0 when phase 5 (mistake review,
 stats page, sync) ships.
 
+## [0.9.3] — 2026-11-30 — Stats page
+
+### Added
+- **Stats page.** 📊 Stats now opens a full page in place of the old popup:
+  - **At a glance:** today's answers and accuracy, your day streak (and longest), reviews
+    due now and questions mastered.
+  - **Practice heatmap:** answers per day over the last 26 weeks.
+  - **For 7, 30 or 90 days, or all time:**
+    - answers, accuracy and median answer time;
+    - accuracy and answers over time, by day or by week;
+    - accuracy by form, with weak forms in red;
+    - the kinds of mistakes you make;
+    - leeches (questions missed three or more times), with a button to review them.
+  - **Coming up:** reviews due over the next 14 days, with overdue ones counted today.
+  - **All questions:** every question's accuracy, mastery and next review, with CSV export.
+- Hover any chart for exact numbers. Every chart can also be shown as a table.
+- The page works in Japanese and English, in light and dark themes, and on phones. It
+  remembers the period you chose.
+
+### Changed
+- The old stats window is gone; its table, CSV export and reset are on the stats page.
+  Reset now also deletes the answer history.
+
 ## [0.9.2] — 2026-11-30 — Review my mistakes
 
 ### Added

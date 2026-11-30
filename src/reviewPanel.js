@@ -158,7 +158,11 @@ export function showReviewPanel({ mistakes, leeches, spots, onStartMistakes, onS
 // --------------------------------------------------------------------------- session
 
 const sessionTitle = (session) =>
-	session.kind === "weak-spot" ? label(session.spotId) : t("間違いの復習", "Reviewing mistakes");
+	session.kind === "weak-spot"
+		? label(session.spotId)
+		: session.kind === "leeches"
+		? t("苦手な問題の復習", "Reviewing leeches")
+		: t("間違いの復習", "Reviewing mistakes");
 
 /** The banner over the card while a session runs; null hides it. */
 export function updateSessionBanner(session) {

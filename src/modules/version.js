@@ -8,7 +8,7 @@
 //   "dev" / "" when running locally.
 
 export const APP_NAME = "Katachi";
-export const APP_VERSION = "0.9.2";
+export const APP_VERSION = "0.9.3";
 export const BUILD = "dev";
 export const BUILD_DATE = "";
 
