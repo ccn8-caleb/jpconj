@@ -35,8 +35,15 @@ import { furiganaHtml } from "./modules/words.js";
 
 const isTouch = "ontouchstart" in window || navigator.msMaxTouchPoints > 0;
 document.getElementById("press-any-key-text").textContent = isTouch
-	? "Tap to continue"
+	? "Tap or press Enter to continue"
 	: "Press Enter/Return to continue";
+
+// While the result is showing, the answer box keeps focus (so an on-screen keyboard stays open
+// for the next question) but is locked: typing is ignored and Enter moves on.
+function setAnswerLocked(input, locked) {
+	input.classList.toggle("locked", locked);
+	input.setAttribute("aria-readonly", String(locked));
+}
 
 // Stored in state.activeScreen
 const SCREENS = Object.freeze({
@@ -400,6 +407,12 @@ class ConjugationApp {
 		this.initState(words);
 
 		mainInput.addEventListener("keydown", (e) => this.inputKeyPress(e));
+		// Ignore typing and pasting while the result is showing (the box stays focused, see setAnswerLocked)
+		const ignoreUnlessAnswering = (e) => {
+			if (this.state.activeScreen !== SCREENS.question) e.preventDefault();
+		};
+		mainInput.addEventListener("beforeinput", ignoreUnlessAnswering);
+		mainInput.addEventListener("paste", ignoreUnlessAnswering);
 		document
 			.getElementById("options-button")
 			.addEventListener("click", (e) => this.settingsButtonClicked(e));
@@ -484,8 +497,10 @@ class ConjugationApp {
 		);
 
 		const mainInput = document.getElementById("main-text-input");
-		mainInput.disabled = false;
+		setAnswerLocked(mainInput, false);
 		mainInput.value = "";
+		// On touch devices the box is already focused if the keyboard is open; focusing it
+		// otherwise would pop the keyboard up unasked
 		if (!isTouch) {
 			mainInput.focus();
 		}
@@ -517,7 +532,15 @@ class ConjugationApp {
 
 	inputKeyPress(e) {
 		let keyCode = e.keyCode ? e.keyCode : e.which;
-		if (keyCode == "13") {
+		if (keyCode == "13" && this.state.activeScreen === SCREENS.results) {
+			// Enter on the result screen (including an on-screen keyboard's Enter) goes to the next question
+			e.preventDefault();
+			e.stopPropagation();
+			this.loadMainView();
+			return;
+		}
+		if (keyCode == "13" && this.state.activeScreen === SCREENS.question) {
+			e.preventDefault();
 			e.stopPropagation();
 
 			const mainInput = document.getElementById("main-text-input");
@@ -551,7 +574,8 @@ class ConjugationApp {
 				.classList.remove("question-screen");
 			document.getElementById("main-view").classList.add("results-screen");
 
-			mainInput.blur();
+			// Keep focus (blurring or disabling the box would close an on-screen keyboard); lock it instead
+			setAnswerLocked(mainInput, true);
 			updateStatusBoxes(this.state.currentWord, inputValue);
 			// If the furigana or translation were made transparent during the question, make them visible now
 			showFurigana(this.state.settings.furigana, false);
@@ -584,7 +608,6 @@ class ConjugationApp {
 			}
 			this.state.loadWordOnReset = true;
 
-			mainInput.disabled = true;
 			toggleDisplayNone(
 				document.getElementById("press-any-key-text"),
 				false

@@ -256,12 +256,18 @@ span.rt {
 	padding-right: 0.45rem;
 }
 
-#main-text-input:hover:not(:focus):not(:disabled) {
+#main-text-input:hover:not(:focus):not(:disabled):not(.locked) {
 	background: rgb(224, 224, 224);
 }
 
-#main-text-input:disabled {
+/* While the result is showing: still focused (keeps an on-screen keyboard open), but greyed out */
+#main-text-input:disabled,
+#main-text-input.locked {
 	background: rgb(150, 150, 150);
+}
+
+#main-text-input.locked {
+	caret-color: transparent;
 }
 
 #settings-container {
