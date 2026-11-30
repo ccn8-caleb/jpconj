@@ -4,7 +4,7 @@ import { isJapanese } from "wanakana";
 
 import { CONJUGATION_TYPES } from "../constants.js";
 import { wordData } from "../data/dict/index.js";
-import { getAllConjugations, getSubConjugationForm, toHiragana, toKanjiPlusHiragana } from "../modules/questionBuilder.js";
+import { getAllConjugations, getSubConjugationForm } from "../modules/questionBuilder.js";
 import { conjugateVerb, conjugateAdjective } from "../modules/conjEngine.js";
 
 // Every question the app can ask, for every word in the dictionary, must have
@@ -13,11 +13,11 @@ import { conjugateVerb, conjugateAdjective } from "../modules/conjEngine.js";
 
 const allWords = [...wordData.verbs, ...wordData.adjectives];
 const label = (w, c) =>
-	`${toKanjiPlusHiragana(w.kanji)} (${w.type}) ${c.type} aff=${c.affirmative} pol=${c.polite}`;
+	`${w.word} (${w.type}) ${c.type} aff=${c.affirmative} pol=${c.polite}`;
 
 describe("Question builder — whole dictionary", () => {
 	for (const word of allWords) {
-		test(toKanjiPlusHiragana(word.kanji), () => {
+		test(word.word, () => {
 			const conjugations = getAllConjugations(word);
 			assert.ok(conjugations.length > 0, "word produced no questions");
 
@@ -45,7 +45,7 @@ describe("Question builder — whole dictionary", () => {
 	}
 
 	test("volitional questions are asked in both politeness levels", () => {
-		const taberu = wordData.verbs.find((w) => toHiragana(w.kanji) === "たべる");
+		const taberu = wordData.verbs.find((w) => w.reading === "たべる");
 		const vol = getAllConjugations(taberu).filter((c) => c.type === CONJUGATION_TYPES.volitional);
 		assert.deepEqual(
 			vol.map((c) => [c.polite, c.validAnswers]),
@@ -59,7 +59,7 @@ describe("Question builder — whole dictionary", () => {
 
 describe("Sub-conjugation form hints", () => {
 	const potentialOf = (kana) => {
-		const wordJSON = wordData.verbs.find((w) => toHiragana(w.kanji) === kana);
+		const wordJSON = wordData.verbs.find((w) => w.reading === kana);
 		const conjugation = getAllConjugations(wordJSON).find(
 			(c) => c.type === CONJUGATION_TYPES.potential && c.affirmative && !c.polite
 		);

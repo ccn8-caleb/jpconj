@@ -29,6 +29,7 @@ import {
 	getSubConjugationForm,
 } from "./modules/questionBuilder.js";
 import { getForm } from "./modules/forms.js";
+import { furiganaHtml } from "./modules/words.js";
 
 const isTouch = "ontouchstart" in window || navigator.msMaxTouchPoints > 0;
 document.getElementById("press-any-key-text").textContent = isTouch
@@ -92,13 +93,8 @@ function updateCurrentWord(word) {
 	// The background-none class is useful for other CSS selectors to grab onto,
 	// while the style.background is useful for setting variable bg colors.
 	toggleBackgroundNone(document.getElementById("verb-box"), true);
-	// The <rt> element had different padding on different browsers.
-	// Rather than attacking it with CSS, just replace it with a span we have control over.
-	const verbHtml = word.wordJSON.kanji
-		.replaceAll("<rt>", '<span class="rt">')
-		.replaceAll("</rt>", "</span>");
-	document.getElementById("verb-text").innerHTML = verbHtml;
-	document.getElementById("translation").textContent = word.wordJSON.eng;
+	document.getElementById("verb-text").innerHTML = furiganaHtml(word.wordJSON);
+	document.getElementById("translation").textContent = word.wordJSON.meaning;
 	// Set verb-type to a non-breaking space to preserve vertical height
 	document.getElementById("verb-type").textContent = "\u00A0";
 	document.getElementById("conjugation-inquiry-text").innerHTML = 

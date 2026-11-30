@@ -24,15 +24,10 @@ export class StatsManager {
 		}
 	}
 
-	cleanWordText(kanjiHtml) {
-        if (!kanjiHtml) return "";
-        return kanjiHtml
-            .replace(/<(rt|rp)>.*?<\/(rt|rp)>/gi, "") // Remove furigana text inside <rt> and <rp>
-            .replace(/<[^>]*>/g, "");                // Strip remaining HTML tags (<ruby>, </ruby>, etc.)
-    }
-
 	generateKey(word) {
-		const wordBase = this.cleanWordText(word.wordJSON.kanji);
+		// `word` is the plain written form (行く), the same text earlier versions derived from the furigana HTML,
+		// so keys saved by older versions keep matching.
+		const wordBase = word.wordJSON.word;
 		const pos = word.wordJSON.type;
 		const type = word.conjugation.type;
 		const polite = word.conjugation.polite === true ? "polite" : word.conjugation.polite === false ? "plain" : "na";
@@ -42,7 +37,7 @@ export class StatsManager {
 
 	recordAnswer(word, isCorrect) {
 		const key = this.generateKey(word);
-		const english = word.wordJSON.eng || "";
+		const english = word.wordJSON.meaning || "";
 
 		this.session.total += 1;
 		if (isCorrect) this.session.correct += 1;

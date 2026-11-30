@@ -3,36 +3,15 @@
 import { conjugateVerb, conjugateAdjective } from "./conjEngine.js";
 import { CONJUGATION_TYPES, PARTS_OF_SPEECH } from "../constants.js";
 import { formsFor, variantsFor } from "./forms.js";
+import { partOfSpeech, spellings } from "./words.js";
 
 function dropFinalLetter(word) {
 	return word.slice(0, -1);
 }
 
-export function toKanjiPlusHiragana(wordHtml) {
-	// "<rt>.*?<\/rt>" ensures if there are multiple <rt> tags, they are removed one by one instead of as a huge block
-	return wordHtml.replace(/<ruby>|<\/ruby>|<rt>.*?<\/rt>/g, "");
-}
-
-export function toHiragana(wordHtml) {
-	// ".<rt>" relies on there being exactly one kanji character before each <rt> furigana element
-	return wordHtml.replace(/<ruby>|<\/ruby>|.<rt>|<\/rt>/g, "");
-}
-
-// Determines word part of speech based on wordJSON.type
+/** Part of speech ("verb" / "adjective") of a dictionary entry. */
 export function getPartOfSpeech(wordJSON) {
-	if (
-		wordJSON.type === "godan" ||
-		wordJSON.type === "ichidan" ||
-		wordJSON.type === "irr_verb"
-	) {
-		return PARTS_OF_SPEECH.verb;
-	} else if (
-		wordJSON.type === "i_adj" ||
-		wordJSON.type === "na_adj" ||
-		wordJSON.type === "irr_adj"
-	) {
-		return PARTS_OF_SPEECH.adjective;
-	}
+	return partOfSpeech(wordJSON);
 }
 
 function getConjugation(
@@ -87,11 +66,7 @@ export function getAllConjugations(wordJSON) {
 	const excluded = new Set(wordJSON.excludeForms ?? []);
 
 	// Every valid spelling of the base word, e.g. ["あがる", "上がる", "上る"]
-	const validBaseWordSpellings = [
-		toHiragana(wordJSON.kanji),
-		toKanjiPlusHiragana(wordJSON.kanji),
-		...(wordJSON.altOkurigana ?? []),
-	];
+	const validBaseWordSpellings = spellings(wordJSON);
 
 	return formsFor(partOfSpeech)
 		.filter((form) => !excluded.has(form.id))
@@ -117,8 +92,8 @@ export class Conjugation {
 // This applies to conjugation types that allow multiple correct answers for the same question,
 // where the user may enter a correct answer without realizing why it was correct.
 export function getSubConjugationForm(word, validAnswer) {
-	const kanjiWord = toKanjiPlusHiragana(word.wordJSON.kanji);
-	const hiraganaWord = toHiragana(word.wordJSON.kanji);
+	const kanjiWord = word.wordJSON.word;
+	const hiraganaWord = word.wordJSON.reading;
 
 	// Check for potential "れる" short form
 	if (

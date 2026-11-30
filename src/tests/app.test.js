@@ -23,7 +23,7 @@ describe("Headless Stats Manager", () => {
 		const statsManager = new StatsManager();
 
 		const mockWord = {
-			wordJSON: { kanji: "飲む", type: "godan", eng: "drink" },
+			wordJSON: { word: "飲む", reading: "のむ", type: "godan", meaning: "drink" },
 			conjugation: { type: "present", polite: true, affirmative: true },
 		};
 
@@ -61,7 +61,7 @@ describe("Headless EventBus & Stats Integration", () => {
     });
 
     const mockWord = {
-      wordJSON: { kanji: "<ruby>始<rt>はじ</rt></ruby>める", type: "ichidan", eng: "begin" },
+      wordJSON: { word: "始める", reading: "はじめる", furigana: [["始", "はじ"], ["める"]], type: "ichidan", meaning: "begin" },
       conjugation: { type: "Causative-Passive", polite: false, affirmative: false }
     };
 

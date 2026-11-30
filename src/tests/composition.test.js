@@ -67,7 +67,7 @@ describe("Derived forms accept 〜ないです like the present tense", () => {
 	});
 
 	test("the correction shown after a mistake is still the ません form", () => {
-		const kaku = wordData.verbs.find((w) => w.kanji.includes("書"));
+		const kaku = wordData.verbs.find((w) => w.word === "書く");
 		const q = getAllConjugations(kaku).find((c) => c.type === "Passive" && c.affirmative === false && c.polite);
 		assert.equal(q.validAnswers[0], "かかれません");
 	});
@@ -75,7 +75,7 @@ describe("Derived forms accept 〜ないです like the present tense", () => {
 
 describe("Dictionary opt-outs", () => {
 	test("分かる is not asked in the potential", () => {
-		const wakaru = wordData.verbs.find((w) => w.kanji.includes("分"));
+		const wakaru = wordData.verbs.find((w) => w.word === "分かる");
 		assert.ok(!getAllConjugations(wakaru).some((c) => c.type === "Potential"));
 	});
 });

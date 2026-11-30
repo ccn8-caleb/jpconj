@@ -2,3 +2,4 @@
 /dist
 /hot-reload-temp
 /.parcel-cache
+/.cache

@@ -42,6 +42,42 @@ Derived forms are ordinary verbs, so they combine with every ending; for example
 
 `src/tests/forms.test.js` fails with a specific message until every step is done. `src/tests/integration.test.js` then checks every question for every word in the dictionary.
 
+## Words
+
+Words live in `src/data/dict/verbs.json` and `src/data/dict/adjectives.json`, one entry per line:
+
+```json
+{"word":"行く","reading":"いく","furigana":[["行","い"],["く"]],"type":"irr_verb","meaning":"go","group":"iku"}
+```
+
+| Field | |
+| --- | --- |
+| `word` | Written form. Also the word's key for stats, so don't change it for an existing word. |
+| `reading` | Hiragana reading |
+| `furigana` | `word` split into segments: `[kanji, reading]` or `[kana]` |
+| `type` | `godan`, `ichidan`, `irr_verb`, `i_adj`, `na_adj` or `irr_adj` |
+| `meaning` | English meaning |
+| `group` | *(optional)* irregular rule in `irregularRules.json` (`suru`, `kuru`, `iku`, `aru`, `tou`) |
+| `altSpellings` | *(optional)* other accepted written forms, e.g. `上る` for `上がる` |
+| `excludeForms` | *(optional)* form ids the word doesn't have, e.g. `["potential"]` for `分かる` |
+| `tags`, `jmdict` | *(optional)* labels such as `common`, and the JMdict entry the word came from |
+
+`src/tests/words.test.js` validates every entry.
+
+### Adding words from JMdict
+
+```bash
+$ npm run expand-words -- 歌う 運動する 美しい
+$ npm run expand-words -- --dry-run かく      # preview without writing
+```
+
+The script looks each word up in [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html), via [jmdict-simplified](https://github.com/scriptin/jmdict-simplified). The dictionary is downloaded once into `.cache/` (about 125 MB unpacked). The script then maps JMdict's part of speech to a word type, works out the furigana, and conjugates every drilled form before writing. It refuses words it can't handle and says why:
+- **Ambiguous kana** (かく could be 書く, 描く or 欠く): it lists the options so you can type the kanji.
+- **Unsupported classes** such as 愛する (vs-s).
+- **Duplicates**, including other spellings of a word already in the dictionary (有る for ある).
+
+JMdict is the property of the Electronic Dictionary Research and Development Group and is used under the [Creative Commons Attribution-ShareAlike 4.0 licence](https://www.edrdg.org/edrdg/licence.html). Entries added with the script record their JMdict id in the `jmdict` field.
+
 ## To-do
 
 - main.js refactor
