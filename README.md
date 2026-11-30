@@ -82,7 +82,13 @@ Every question (a word in one form, e.g. 食べる, past, negative, polite) has 
 
 Wrong answers are diagnosed by `src/modules/diagnosis.js`, which conjugates the word every other plausible way (other politeness/polarity, other forms, the other verb class, other て/た sound changes and vowel rows, swapped い/な rules) and reports which one was typed; `src/modules/diagnosisText.js` turns that into a one-line hint. Every answer is logged to IndexedDB by `src/modules/attempts.js` (`{ at, key, answer, correct, kind, detail, ms, session }`, at most 100,000).
 
-Plugins can listen for `question:shown` (`{ word, reason, counts }`) and `answer:submitted` on the event bus.
+**Review my mistakes** (`src/modules/review.js`, `src/modules/session.js`, `src/reviewPanel.js`) reads the attempt log. Over the last 30 days it finds:
+- **Mistakes to review:** questions missed and not answered correctly since, plus leeches (missed three or more times).
+- **Weak spots:** each diagnosed mistake is mapped to a pattern id, such as `sound:いて`, `class:godan-as-ichidan`, `row:a`, `form:passive|potential` or `adj:na-as-i`. `weakSpotFilter(id)` picks every question of that kind in the dictionary, so a drill reaches words the learner hasn't missed yet.
+
+A `DrillSession` runs up to 20 questions. A missed question is requeued two places later, at most twice. Session answers are scheduled and logged like any other.
+
+Plugins can listen for `question:shown` (`{ word, reason, counts }`; during a session `reason` is `"session"` and `counts` is null) and `answer:submitted` on the event bus.
 
 ## Words
 

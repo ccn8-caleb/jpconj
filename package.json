@@ -1,6 +1,6 @@
 {
 	"name": "katachi",
-	"version": "0.9.1",
+	"version": "0.9.2",
 	"private": true,
 	"description": "Katachi 形: a Japanese conjugation drill (fork of baileysnyder/japanese-conjugation)",
 	"license": "SEE LICENSE IN LICENSE",

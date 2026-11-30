@@ -41,6 +41,17 @@ import {
 import { getForm, formLabel } from "./modules/forms.js";
 import { t, initLangSwitch, onLangChange } from "./modules/i18n.js";
 import { furiganaHtml } from "./modules/words.js";
+import { parseItemKey } from "./modules/progress.js";
+import { mistakeQueue, weakSpots, weakSpotFilter, weakSpotId } from "./modules/review.js";
+import { DrillSession, pickQuestions, SESSION_SIZE } from "./modules/session.js";
+import {
+	initReviewButton,
+	initSessionBanner,
+	isModalOpen,
+	showReviewPanel,
+	showSessionSummary,
+	updateSessionBanner,
+} from "./reviewPanel.js";
 
 const isTouch = "ontouchstart" in window || navigator.msMaxTouchPoints > 0;
 function updatePressAnyKeyText() {
@@ -337,6 +348,8 @@ class ConjugationApp {
 
 		optionsMenuInit();
 		initJlptOptions(words);
+		initReviewButton(() => this.openReview());
+		initSessionBanner(() => this.endSession());
 		onLangChange(() => this.onLanguageChanged());
 		// The "no questions" message only applies to the settings it was shown for
 		document
@@ -383,8 +396,8 @@ class ConjugationApp {
 		setAnswerLocked(mainInput, false);
 		mainInput.value = "";
 		// On touch devices the box is already focused if the keyboard is open; focusing it
-		// otherwise would pop the keyboard up unasked
-		if (!isTouch) {
+		// otherwise would pop the keyboard up unasked. A modal (the session summary) keeps focus.
+		if (!isTouch && !isModalOpen()) {
 			mainInput.focus();
 		}
 
@@ -403,6 +416,7 @@ class ConjugationApp {
 			}
 		}
 		if (this.state.lastPick) updateSrsStatus(this.state.lastPick.reason, this.state.lastPick.counts);
+		updateSessionBanner(this.session);
 		if (this.state.activeScreen === SCREENS.settings) showHideOptionsAndCheckErrors();
 		eventBus.emit("lang:changed", {});
 	}
@@ -413,7 +427,8 @@ class ConjugationApp {
 		if (
 			this.state.activeScreen === SCREENS.results &&
 			keyCode == "13" &&
-			document.activeElement.id !== "options-button"
+			document.activeElement.id !== "options-button" &&
+			!isModalOpen()
 		) {
 			this.loadMainView();
 		}
@@ -423,7 +438,9 @@ class ConjugationApp {
 	onTouchEnd(e) {
 		if (
 			this.state.activeScreen === SCREENS.results &&
-			e.target != document.getElementById("options-button")
+			e.target != document.getElementById("options-button") &&
+			!isModalOpen() &&
+			!e.target.closest?.("#session-banner, #plugin-dock")
 		) {
 			this.loadMainView();
 		}
@@ -431,6 +448,7 @@ class ConjugationApp {
 
 	inputKeyPress(e) {
 		let keyCode = e.keyCode ? e.keyCode : e.which;
+		if (isModalOpen()) return;
 		if (keyCode == "13" && this.state.activeScreen === SCREENS.results) {
 			// Enter on the result screen (including an on-screen keyboard's Enter) goes to the next question
 			e.preventDefault();
@@ -498,6 +516,10 @@ class ConjugationApp {
 			this.state.recentKeys.push(answered.key);
 			if (this.state.recentKeys.length > 20) this.state.recentKeys.shift();
 			this.state.lastGroupKey = answered.groupKey;
+			if (this.session) {
+				this.session.answer(inputWasCorrect);
+				updateSessionBanner(this.session);
+			}
 
 			// The full history behind the progress record (modules/attempts.js)
 			this.attempts
@@ -684,6 +706,10 @@ class ConjugationApp {
 		this.state.recentKeys = [];
 		this.state.lastGroupKey = null;
 		this.wordsById = new Map([...words.verbs, ...words.adjectives].map((entry) => [wordId(entry), entry]));
+		this.allQuestions = Object.values(this.state.completeWordList).flat();
+		this.questionsByKey = new Map(this.allQuestions.map((q) => [q.key, q]));
+		// A mistake review or weak-spot drill in progress (modules/session.js), or null
+		this.session = null;
 
 		this.applySettingsUpdateWordList();
 		this.loadNextWord();
@@ -704,8 +730,99 @@ class ConjugationApp {
 		);
 	}
 
-	// Asks the scheduler for the next question among those the settings allow, and shows it
+	// ------------------------------------------------------------------ mistake review
+
+	async openReview() {
+		const attempts = await this.attempts.all();
+		const queue = mistakeQueue(attempts).filter((h) => this.questionsByKey.has(h.key));
+		const spots = weakSpots(attempts, (id) => this.wordsById.get(id)).filter(
+			(s) => this.allQuestions.some(weakSpotFilter(s.id))
+		);
+		showReviewPanel({
+			mistakes: queue.length,
+			leeches: queue.filter((h) => h.leech).length,
+			spots: spots.slice(0, 8),
+			onStartMistakes: () =>
+				this.startSession(
+					new DrillSession(
+						pickQuestions([], { priority: queue.map((h) => this.questionsByKey.get(h.key)) }),
+						{ kind: "mistakes" }
+					)
+				),
+			onStartSpot: (id) => this.startSession(this.weakSpotSession(id, attempts)),
+			onClose: () => this.refocusInput(),
+		});
+	}
+
+	// A drill on one weak spot: the learner's own misses of that kind first (up to half), then
+	// more of the same kind within their settings, then from the whole dictionary if needed.
+	weakSpotSession(id, attempts) {
+		const own = [];
+		const seen = new Set();
+		for (let i = attempts.length - 1; i >= 0 && own.length < SESSION_SIZE / 2; i--) {
+			const a = attempts[i];
+			if (a.correct || seen.has(a.key)) continue;
+			const question = this.questionsByKey.get(a.key);
+			const entry = this.wordsById.get(parseItemKey(a.key).wordId);
+			if (question && entry && weakSpotId(a, entry) === id) {
+				own.push(question);
+				seen.add(a.key);
+			}
+		}
+		const filter = weakSpotFilter(id);
+		let questions = pickQuestions(this.state.currentWordList.filter(filter), { priority: own });
+		if (questions.length < SESSION_SIZE) {
+			questions = pickQuestions(this.allQuestions.filter(filter), { priority: questions });
+		}
+		return new DrillSession(questions, { kind: "weak-spot", spotId: id });
+	}
+
+	startSession(session) {
+		if (!session.total) return;
+		this.session = session;
+		updateSessionBanner(session);
+		this.state.loadWordOnReset = true;
+		this.loadMainView();
+	}
+
+	// Ends the session (finished, or the End button) and shows how it went
+	endSession() {
+		const session = this.session;
+		if (!session) return;
+		this.session = null;
+		updateSessionBanner(null);
+		if (session.answered) {
+			showSessionSummary(session, {
+				onAgain: (missed) => this.startSession(new DrillSession(missed, { kind: session.kind, spotId: session.spotId })),
+				onClose: () => this.refocusInput(),
+			});
+		} else {
+			this.refocusInput();
+		}
+		// A session question still waiting for an answer gives way to a regular one
+		if (this.state.activeScreen === SCREENS.question && session.current) this.loadNextWord();
+	}
+
+	refocusInput() {
+		if (this.state.activeScreen !== SCREENS.settings && !isTouch) document.getElementById("main-text-input").focus();
+	}
+
+	// Asks the scheduler for the next question among those the settings allow (or the running
+	// session for its next one), and shows it
 	loadNextWord() {
+		if (this.session) {
+			const item = this.session.next();
+			if (item) {
+				this.state.currentWord = showWord(item);
+				this.state.shownAt = performance.now();
+				this.state.lastPick = null;
+				document.getElementById("srs-status").textContent = "";
+				updateSessionBanner(this.session);
+				eventBus.emit("question:shown", { word: item, reason: "session", counts: null });
+				return;
+			}
+			this.endSession();
+		}
 		const { item, reason, counts } = pickNext(this.state.currentWordList, (key) => this.progress.get(key), {
 			now: Date.now(),
 			recent: this.state.recentKeys,

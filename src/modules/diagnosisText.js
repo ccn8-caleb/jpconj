@@ -6,7 +6,7 @@ import { wordTypeToDisplayText } from "./index.js";
 
 const ROW_JA = { a: "あ段", i: "い段", u: "う段", e: "え段", o: "お段" };
 
-function variantName({ affirmative, polite }) {
+export function variantName({ affirmative, polite }) {
 	const politeness = polite == null ? "" : polite ? t("丁寧", "polite") : t("普通", "plain");
 	const polarity = affirmative == null ? "" : affirmative ? t("肯定", "affirmative") : t("否定", "negative");
 	return [politeness, polarity].filter(Boolean).join(t("・", " "));

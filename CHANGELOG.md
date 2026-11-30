@@ -9,6 +9,24 @@ the version under the app's options and in `<meta name="app-version">`.
 number only moves for a milestone called out on purpose: 1.0.0 when phase 5 (mistake review,
 stats page, sync) ships.
 
+## [0.9.2] — 2026-11-30 — Review my mistakes
+
+### Added
+- **Review my mistakes.** A 🎯 Review button under the card opens a panel listing the
+  questions you've missed and not yet answered correctly, plus any you've missed three or
+  more times. **Start** runs them as a session of up to 20, most recent first.
+- **Weak-spot drills.** Diagnosed mistakes are grouped into patterns: a て/た sound change
+  (〜いて, 〜って…), the ます-stem in て/た forms, う-verbs that look like る-verbs (帰る,
+  走る), a godan vowel row, two forms you mix up (passive and potential), politeness or
+  polarity, いい, な-adjectives ending in い (きれい), or leaving the dictionary form. Each
+  shows how often it happened and examples from your own mistakes. **Drill** asks 20
+  questions of that kind: your own misses first, then other words, within your settings
+  where possible and from the whole dictionary otherwise.
+- **Sessions.** A banner over the card shows the session, its progress and an End button.
+  A missed question comes back two questions later (up to twice). At the end, a summary
+  shows how many were right first time and which are still missed, with a button to try
+  those again. Session answers update your progress and history like any other.
+
 ## [0.9.1] — 2026-11-30 — Why was that wrong?
 
 ### Added
