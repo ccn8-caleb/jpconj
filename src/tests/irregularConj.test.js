@@ -90,7 +90,7 @@ describe("Irregular Conjugation Engine — Complete Coverage", () => {
 
 		test("Passive, Causative, Potential, Causative-Passive", () => {
 			assert.equal(conjugateVerb("くる", "irr_verb", CONJUGATION_TYPES.passive, true, false), "こられる");
-			assert.equal(conjugateVerb("くる", "irr_verb", CONJUGATION_TYPES.causative, false, true), "こさせません");
+			assert.deepEqual(conjugateVerb("くる", "irr_verb", CONJUGATION_TYPES.causative, false, true), ["こさせません", "こさせないです"]);
 			assert.deepEqual(conjugateVerb("くる", "irr_verb", CONJUGATION_TYPES.potential, true, false), ["こられる", "これる"]);
 			assert.deepEqual(conjugateVerb("来る", "irr_verb", CONJUGATION_TYPES.potential, true, false), ["来られる", "来れる"]);
 			assert.equal(conjugateVerb("くる", "irr_verb", CONJUGATION_TYPES.causativePassive, true, false), "こさせられる");
@@ -117,7 +117,10 @@ describe("Irregular Conjugation Engine — Complete Coverage", () => {
 		});
 		test("する / 勉強する causative-passive", () => {
 			assert.equal(conjugateVerb("する", "irr_verb", CONJUGATION_TYPES.causativePassive, true, false), "させられる");
-			assert.equal(conjugateVerb("勉強する", "irr_verb", CONJUGATION_TYPES.causativePassive, false, true), "勉強させられません");
+			assert.deepEqual(
+				conjugateVerb("勉強する", "irr_verb", CONJUGATION_TYPES.causativePassive, false, true),
+				["勉強させられません", "勉強させられないです"]
+			);
 		});
 	});;
 

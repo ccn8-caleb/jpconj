@@ -1,20 +1,15 @@
+import { FORMS } from "./modules/forms.js";
+
 export const PARTS_OF_SPEECH = Object.freeze({
 	verb: "verb",
 	adjective: "adjective",
 });
 
-export const CONJUGATION_TYPES = Object.freeze({
-	present: "Present",
-	past: "Past",
-	te: "て-form",
-	adverb: "Adverb",
-	volitional: "Volitional",
-	passive: "Passive",
-	causative: "Causative",
-	potential: "Potential",
-	imperative: "Imperative",
-	causativePassive: "Causative-Passive",
-});
+// Display labels keyed by form id, e.g. CONJUGATION_TYPES.causativePassive === "Causative-Passive".
+// Built from the form registry (data/forms.json); kept for existing callers and stats keys.
+export const CONJUGATION_TYPES = Object.freeze(
+	Object.fromEntries(FORMS.map((form) => [form.id, form.label]))
+);
 
 // Used to calculate maxScoreObjectsV2.
 // When new conjugation types are added, they should be appended to the bottom of this list.

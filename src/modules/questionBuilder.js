@@ -2,6 +2,7 @@
 // Kept free of DOM access so it can be exercised directly by tests.
 import { conjugateVerb, conjugateAdjective } from "./conjEngine.js";
 import { CONJUGATION_TYPES, PARTS_OF_SPEECH } from "../constants.js";
+import { formsFor, variantsFor } from "./forms.js";
 
 function dropFinalLetter(word) {
 	return word.slice(0, -1);
@@ -32,48 +33,6 @@ export function getPartOfSpeech(wordJSON) {
 	) {
 		return PARTS_OF_SPEECH.adjective;
 	}
-}
-
-// Standard variations are affirmative, negative, plain, and polite
-// Returns an array of Conjugations
-function getStandardVariationConjugations(
-	wordJSON,
-	partOfSpeech,
-	conjugationType,
-	validBaseWordSpellings
-) {
-	const conjugationObjects = [];
-	let affirmative = false,
-		polite = false;
-
-	for (let i = 0; i < 4; i++) {
-		if (i % 2 == 0) {
-			affirmative = !affirmative;
-		}
-		polite = !polite;
-
-		// don't need present plain affirmative since it's the dictionary form
-		if (
-			affirmative &&
-			!polite &&
-			conjugationType === CONJUGATION_TYPES.present &&
-			wordJSON.type != "na_adj"
-		)
-			continue;
-
-		conjugationObjects.push(
-			getConjugation(
-				wordJSON,
-				partOfSpeech,
-				conjugationType,
-				validBaseWordSpellings,
-				affirmative,
-				polite
-			)
-		);
-	}
-
-	return conjugationObjects;
 }
 
 function getConjugation(
@@ -118,102 +77,29 @@ function getConjugation(
 	);
 }
 
+/**
+ * Every question the app can ask about a word, one Conjugation per form/variant.
+ * Forms come from the registry (data/forms.json); a dictionary entry can opt out of
+ * forms it doesn't have with "excludeForms", e.g. 分かる has no potential.
+ */
 export function getAllConjugations(wordJSON) {
-	const allConjugations = [];
 	const partOfSpeech = getPartOfSpeech(wordJSON);
+	const excluded = new Set(wordJSON.excludeForms ?? []);
 
-	// Get all valid spellings for the base word
-	// For example ["あがる", "上がる", "上る"]
-	let validBaseWordSpellings = [
+	// Every valid spelling of the base word, e.g. ["あがる", "上がる", "上る"]
+	const validBaseWordSpellings = [
 		toHiragana(wordJSON.kanji),
 		toKanjiPlusHiragana(wordJSON.kanji),
-	];
-	if (wordJSON.altOkurigana?.length) {
-		validBaseWordSpellings = validBaseWordSpellings.concat(
-			wordJSON.altOkurigana
-		);
-	}
-
-	// Present and past have standard variations for verbs and adjectives
-	const typesWithStandardVariations = [
-		CONJUGATION_TYPES.present,
-		CONJUGATION_TYPES.past,
+		...(wordJSON.altOkurigana ?? []),
 	];
 
-	if (partOfSpeech === PARTS_OF_SPEECH.verb) {
-		typesWithStandardVariations.push(CONJUGATION_TYPES.passive);
-		typesWithStandardVariations.push(CONJUGATION_TYPES.causative);
-		typesWithStandardVariations.push(CONJUGATION_TYPES.causativePassive);
-		// わかる does not have a potential form
-		if (toHiragana(wordJSON.kanji) !== "わかる") {
-			typesWithStandardVariations.push(CONJUGATION_TYPES.potential);
-		}
-	}
-
-	typesWithStandardVariations.forEach((conjugationType) => {
-		allConjugations.push(
-			getStandardVariationConjugations(
-				wordJSON,
-				partOfSpeech,
-				conjugationType,
-				validBaseWordSpellings
+	return formsFor(partOfSpeech)
+		.filter((form) => !excluded.has(form.id))
+		.flatMap((form) =>
+			variantsFor(form, wordJSON).map(({ affirmative, polite }) =>
+				getConjugation(wordJSON, partOfSpeech, form.label, validBaseWordSpellings, affirmative, polite)
 			)
 		);
-	});
-
-	if (partOfSpeech === PARTS_OF_SPEECH.verb) {
-		// te
-		allConjugations.push(
-			getConjugation(
-				wordJSON,
-				partOfSpeech,
-				CONJUGATION_TYPES.te,
-				validBaseWordSpellings,
-				null,
-				null
-			)
-		);
-		// volitional
-		[true, false].forEach((polite) => {
-			allConjugations.push(
-				getConjugation(
-					wordJSON,
-					partOfSpeech,
-					CONJUGATION_TYPES.volitional,
-					validBaseWordSpellings,
-					null,
-					polite
-				)
-			);
-		});
-		// imperative
-		allConjugations.push(
-			getConjugation(
-				wordJSON,
-				partOfSpeech,
-				CONJUGATION_TYPES.imperative,
-				validBaseWordSpellings,
-				null,
-				null
-			)
-		);
-	} else if (partOfSpeech === PARTS_OF_SPEECH.adjective) {
-		// Add adverb
-		allConjugations.push(
-			getConjugation(
-				wordJSON,
-				partOfSpeech,
-				CONJUGATION_TYPES.adverb,
-				validBaseWordSpellings,
-				null,
-				null
-			)
-		);
-	}
-
-	// allConjugations contains either Conjugations or arrays of Conjugations.
-	// Flatten to make into one array.
-	return allConjugations.flat();
 }
 
 export class Conjugation {

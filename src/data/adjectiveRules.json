@@ -1,124 +1,201 @@
 {
-  "i_adj": {
-    "present": {
-      "aff_plain": {
-        "suffix": "い"
+  "endings": {
+    "i_adj": {
+      "present": {
+        "aff_plain": [
+          {
+            "stem": "dict",
+            "suffix": ""
+          }
+        ],
+        "aff_polite": [
+          {
+            "stem": "dict",
+            "suffix": "です"
+          }
+        ],
+        "neg_plain": [
+          {
+            "stem": "stem",
+            "suffix": "くない"
+          }
+        ],
+        "neg_polite": [
+          {
+            "stem": "stem",
+            "suffix": "くないです"
+          },
+          {
+            "stem": "stem",
+            "suffix": "くありません"
+          }
+        ]
       },
-      "aff_polite": {
-        "suffix": "いです"
+      "past": {
+        "aff_plain": [
+          {
+            "stem": "stem",
+            "suffix": "かった"
+          }
+        ],
+        "aff_polite": [
+          {
+            "stem": "stem",
+            "suffix": "かったです"
+          }
+        ],
+        "neg_plain": [
+          {
+            "stem": "stem",
+            "suffix": "くなかった"
+          }
+        ],
+        "neg_polite": [
+          {
+            "stem": "stem",
+            "suffix": "くなかったです"
+          },
+          {
+            "stem": "stem",
+            "suffix": "くありませんでした"
+          }
+        ]
       },
-      "neg_plain": {
-        "suffix": "くない"
+      "te": {
+        "all": [
+          {
+            "stem": "stem",
+            "suffix": "くて"
+          }
+        ]
       },
-      "neg_polite": [
-        {
-          "suffix": "くないです"
-        },
-        {
-          "suffix": "くありません"
-        }
-      ]
-    },
-    "past": {
-      "aff_plain": {
-        "suffix": "かった"
-      },
-      "aff_polite": {
-        "suffix": "かったです"
-      },
-      "neg_plain": {
-        "suffix": "くなかった"
-      },
-      "neg_polite": [
-        {
-          "suffix": "くなかったです"
-        },
-        {
-          "suffix": "くありませんでした"
-        }
-      ]
-    },
-    "te": {
-      "all": {
-        "suffix": "くて"
+      "adverb": {
+        "all": [
+          {
+            "stem": "stem",
+            "suffix": "く"
+          }
+        ]
       }
     },
-    "adverb": {
-      "all": {
-        "suffix": "く"
+    "na_adj": {
+      "present": {
+        "aff_plain": [
+          {
+            "stem": "stem",
+            "suffix": "だ"
+          }
+        ],
+        "aff_polite": [
+          {
+            "stem": "stem",
+            "suffix": "です"
+          }
+        ],
+        "neg_plain": [
+          {
+            "stem": "stem",
+            "suffix": "じゃない"
+          },
+          {
+            "stem": "stem",
+            "suffix": "ではない"
+          }
+        ],
+        "neg_polite": [
+          {
+            "stem": "stem",
+            "suffix": "じゃないです"
+          },
+          {
+            "stem": "stem",
+            "suffix": "じゃありません"
+          },
+          {
+            "stem": "stem",
+            "suffix": "ではないです"
+          },
+          {
+            "stem": "stem",
+            "suffix": "ではありません"
+          }
+        ]
+      },
+      "past": {
+        "aff_plain": [
+          {
+            "stem": "stem",
+            "suffix": "だった"
+          }
+        ],
+        "aff_polite": [
+          {
+            "stem": "stem",
+            "suffix": "でした"
+          }
+        ],
+        "neg_plain": [
+          {
+            "stem": "stem",
+            "suffix": "じゃなかった"
+          },
+          {
+            "stem": "stem",
+            "suffix": "ではなかった"
+          }
+        ],
+        "neg_polite": [
+          {
+            "stem": "stem",
+            "suffix": "じゃなかったです"
+          },
+          {
+            "stem": "stem",
+            "suffix": "じゃありませんでした"
+          },
+          {
+            "stem": "stem",
+            "suffix": "ではなかったです"
+          },
+          {
+            "stem": "stem",
+            "suffix": "ではありませんでした"
+          }
+        ]
+      },
+      "te": {
+        "all": [
+          {
+            "stem": "stem",
+            "suffix": "で"
+          }
+        ]
+      },
+      "adverb": {
+        "all": [
+          {
+            "stem": "stem",
+            "suffix": "に"
+          }
+        ]
       }
     }
   },
-  "na_adj": {
-    "present": {
-      "aff_plain": {
-        "suffix": "だ"
-      },
-      "aff_polite": {
-        "suffix": "です"
-      },
-      "neg_plain": [
-        {
-          "suffix": "じゃない"
-        },
-        {
-          "suffix": "ではない"
-        }
+  "irregular": {
+    "ii": {
+      "bases": [
+        "いい",
+        "良い"
       ],
-      "neg_polite": [
-        {
-          "suffix": "じゃないです"
-        },
-        {
-          "suffix": "じゃありません"
-        },
-        {
-          "suffix": "ではないです"
-        },
-        {
-          "suffix": "ではありません"
-        }
-      ]
-    },
-    "past": {
-      "aff_plain": {
-        "suffix": "だった"
-      },
-      "aff_polite": {
-        "suffix": "でした"
-      },
-      "neg_plain": [
-        {
-          "suffix": "じゃなかった"
-        },
-        {
-          "suffix": "ではなかった"
-        }
+      "class": "i_adj",
+      "stems": [
+        "よ",
+        "良"
       ],
-      "neg_polite": [
-        {
-          "suffix": "じゃなかったです"
-        },
-        {
-          "suffix": "じゃありませんでした"
-        },
-        {
-          "suffix": "ではなかったです"
-        },
-        {
-          "suffix": "ではありませんでした"
-        }
+      "dict": [
+        "いい",
+        "良い"
       ]
-    },
-    "te": {
-      "all": {
-        "suffix": "で"
-      }
-    },
-    "adverb": {
-      "all": {
-        "suffix": "に"
-      }
     }
   }
 }

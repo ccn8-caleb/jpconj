@@ -1,0 +1,102 @@
+[
+  {
+    "id": "present",
+    "label": "Present",
+    "pos": [
+      "verb",
+      "adjective"
+    ],
+    "variants": "polarityPoliteness",
+    "skipDictionaryForm": true,
+    "display": "none"
+  },
+  {
+    "id": "past",
+    "label": "Past",
+    "emoji": "⌚",
+    "pos": [
+      "verb",
+      "adjective"
+    ],
+    "variants": "polarityPoliteness",
+    "display": "chip"
+  },
+  {
+    "id": "te",
+    "label": "て-form",
+    "pos": [
+      "verb"
+    ],
+    "variants": "none",
+    "display": "text"
+  },
+  {
+    "id": "adverb",
+    "label": "Adverb",
+    "pos": [
+      "adjective"
+    ],
+    "variants": "none",
+    "display": "text"
+  },
+  {
+    "id": "volitional",
+    "label": "Volitional",
+    "emoji": "🍻",
+    "pos": [
+      "verb"
+    ],
+    "variants": "politeness",
+    "display": "chip"
+  },
+  {
+    "id": "passive",
+    "label": "Passive",
+    "emoji": "🧘",
+    "pos": [
+      "verb"
+    ],
+    "variants": "polarityPoliteness",
+    "display": "chip"
+  },
+  {
+    "id": "causative",
+    "label": "Causative",
+    "emoji": "👩‍🏫",
+    "pos": [
+      "verb"
+    ],
+    "variants": "polarityPoliteness",
+    "display": "chip"
+  },
+  {
+    "id": "potential",
+    "label": "Potential",
+    "emoji": "‍🏋",
+    "pos": [
+      "verb"
+    ],
+    "variants": "polarityPoliteness",
+    "display": "chip"
+  },
+  {
+    "id": "imperative",
+    "label": "Imperative",
+    "emoji": "📢",
+    "pos": [
+      "verb"
+    ],
+    "variants": "none",
+    "display": "chip"
+  },
+  {
+    "id": "causativePassive",
+    "label": "Causative-Passive",
+    "emoji": "😒",
+    "pos": [
+      "verb"
+    ],
+    "variants": "polarityPoliteness",
+    "display": "chip"
+  }
+]

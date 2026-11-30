@@ -1,8 +1,5 @@
-import {
-	CONJUGATION_TYPES,
-	orderedMaxScoreSettings,
-	PARTS_OF_SPEECH,
-} from "./constants.js";
+import { orderedMaxScoreSettings, PARTS_OF_SPEECH } from "./constants.js";
+import { formsFor, settingKey } from "./modules/forms.js";
 import { MaxScoreObject } from "./main.js";
 import { toggleDisplayNone } from "./modules/utils.js";
 
@@ -431,35 +428,20 @@ export function applyAllSettingsFilterWords(settings, completeWordList) {
 // The input to these functions is a "Word" object defined in main.js.
 // If one of these filters is applied to an array of Words,
 // that type of Word will be removed from the array.
+// One filter per drilled form, generated from the form registry:
+// the "verbpast" setting removes questions whose type is "Past", and so on.
+function formFilters(partOfSpeech) {
+	return Object.fromEntries(
+		formsFor(partOfSpeech).map((form) => [
+			settingKey(partOfSpeech, form),
+			(word) => word.conjugation.type !== form.label,
+		])
+	);
+}
+
 const questionRemoveFilters = {
 	verbs: {
-		verbpresent: function (word) {
-			return word.conjugation.type !== CONJUGATION_TYPES.present;
-		},
-		verbpast: function (word) {
-			return word.conjugation.type !== CONJUGATION_TYPES.past;
-		},
-		verbte: function (word) {
-			return word.conjugation.type !== CONJUGATION_TYPES.te;
-		},
-		verbvolitional: function (word) {
-			return word.conjugation.type !== CONJUGATION_TYPES.volitional;
-		},
-		verbpassive: function (word) {
-			return word.conjugation.type !== CONJUGATION_TYPES.passive;
-		},
-		verbcausative: function (word) {
-			return word.conjugation.type !== CONJUGATION_TYPES.causative;
-		},
-		verbpotential: function (word) {
-			return word.conjugation.type !== CONJUGATION_TYPES.potential;
-		},
-		verbimperative: function (word) {
-			return word.conjugation.type !== CONJUGATION_TYPES.imperative;
-		},
-		verbcausativepassive: function (word) {
-			return word.conjugation.type !== CONJUGATION_TYPES.causativePassive;
-		},
+		...formFilters(PARTS_OF_SPEECH.verb),
 
 		verbaffirmative: function (word) {
 			return word.conjugation.affirmative !== true;
@@ -486,15 +468,7 @@ const questionRemoveFilters = {
 		},
 	},
 	adjectives: {
-		adjectivepresent: function (word) {
-			return word.conjugation.type !== CONJUGATION_TYPES.present;
-		},
-		adjectivepast: function (word) {
-			return word.conjugation.type !== CONJUGATION_TYPES.past;
-		},
-		adjectiveadverb: function (word) {
-			return word.conjugation.type !== CONJUGATION_TYPES.adverb;
-		},
+		...formFilters(PARTS_OF_SPEECH.adjective),
 
 		adjectiveaffirmative: function (word) {
 			return word.conjugation.affirmative !== true;

@@ -28,7 +28,7 @@ import {
 	getAllConjugations,
 	getSubConjugationForm,
 } from "./modules/questionBuilder.js";
-import { CONJUGATION_TYPES } from "./constants.js";
+import { getForm } from "./modules/forms.js";
 
 const isTouch = "ontouchstart" in window || navigator.msMaxTouchPoints > 0;
 document.getElementById("press-any-key-text").textContent = isTouch
@@ -50,25 +50,12 @@ function conjugationInquiryFormatting(conjugation) {
 		return `<div class="conjugation-inquiry"><div class="inquiry-emoji">${emoji}</div><div class="inquiry-text">${text}</div></div> `;
 	}
 
-	if (conjugation.type === CONJUGATION_TYPES.past) {
-		newString += createInquiryText(CONJUGATION_TYPES.past, "⌚");
-	} else if (
-		conjugation.type === CONJUGATION_TYPES.te ||
-		conjugation.type === CONJUGATION_TYPES.adverb
-	) {
-		newString += conjugation.type;
-	} else if (conjugation.type === CONJUGATION_TYPES.volitional) {
-		newString += createInquiryText(CONJUGATION_TYPES.volitional, "🍻");
-	} else if (conjugation.type === CONJUGATION_TYPES.passive) {
-		newString += createInquiryText(CONJUGATION_TYPES.passive, "🧘");
-	} else if (conjugation.type === CONJUGATION_TYPES.causative) {
-		newString += createInquiryText(CONJUGATION_TYPES.causative, "👩‍🏫");
-	} else if (conjugation.type === CONJUGATION_TYPES.potential) {
-		newString += createInquiryText(CONJUGATION_TYPES.potential, "‍🏋");
-	} else if (conjugation.type === CONJUGATION_TYPES.imperative) {
-		newString += createInquiryText(CONJUGATION_TYPES.imperative, "📢");
-	} else if (conjugation.type === CONJUGATION_TYPES.causativePassive) {
-		newString += createInquiryText(CONJUGATION_TYPES.causativePassive, "😒");
+	// How each form is labelled comes from the form registry (data/forms.json)
+	const form = getForm(conjugation.type);
+	if (form?.display === "chip") {
+		newString += createInquiryText(form.label, form.emoji);
+	} else if (form?.display === "text") {
+		newString += form.label;
 	}
 
 	// This used to also add "Affirmative" text when affirmative was true, but it was a little redundant.

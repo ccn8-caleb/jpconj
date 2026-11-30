@@ -70,7 +70,7 @@
     {"kanji":"<ruby>稼<rt>かせ<\/rt><\/ruby>ぐ","type":"godan","eng":"earn income, make money"},
     {"kanji":"<ruby>寛<rt>くつろ<\/rt><\/ruby>ぐ","type":"godan","eng":"relax, feel at home"},
     {"kanji":"<ruby>繋<rt>つな<\/rt><\/ruby>ぐ","type":"godan","eng":"connect, link together"},
-    {"kanji":"<ruby>分<rt>わ<\/rt><\/ruby>かる","type":"godan","eng":"understand"},
+    {"kanji":"<ruby>分<rt>わ<\/rt><\/ruby>かる","type":"godan","eng":"understand","excludeForms":["potential"]},
     {"kanji":"<ruby>勉<rt>べん<\/rt><\/ruby><ruby>強<rt>きょう<\/rt><\/ruby>する","type":"irr_verb","eng":"study", "group": "suru"},
     {"kanji":"<ruby>受<rt>う<\/rt><\/ruby>け<ruby>持<rt>も<\/rt><\/ruby>つ","type":"godan","eng":"take charge of"},
     {"kanji":"<ruby>持<rt>も<\/rt><\/ruby>って<ruby>行<rt>い<\/rt><\/ruby>く","type":"irr_verb","eng":"take, carry away", "group": "iku"},

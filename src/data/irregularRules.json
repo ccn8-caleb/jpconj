@@ -1,139 +1,212 @@
 {
   "iku": {
-    "bases": ["行く", "いく"],
+    "bases": [
+      "行く",
+      "いく"
+    ],
     "fallbackType": "godan",
     "overrides": {
-      "te": { "all": "+って" },
-      "past": { "aff_plain": "+った" }
+      "te": {
+        "all": "+って"
+      },
+      "past": {
+        "aff_plain": "+った"
+      }
     }
   },
   "tou": {
-    "bases": ["問う", "とう"],
+    "bases": [
+      "問う",
+      "とう"
+    ],
     "fallbackType": "godan",
     "overrides": {
-      "te": { "all": "+うて" },
-      "past": { "aff_plain": "+うた" }
+      "te": {
+        "all": "+うて"
+      },
+      "past": {
+        "aff_plain": "+うた"
+      }
     }
   },
   "aru": {
-    "bases": ["ある"],
+    "bases": [
+      "ある"
+    ],
     "fallbackType": "godan",
     "overrides": {
       "present": {
         "neg_plain": "ない",
-        "neg_polite": ["ありません", "ないです"]
+        "neg_polite": [
+          "ありません",
+          "ないです"
+        ]
       },
       "past": {
         "neg_plain": "なかった",
-        "neg_polite": ["ありませんでした", "なかったです"]
+        "neg_polite": [
+          "ありませんでした",
+          "なかったです"
+        ]
       },
-      "te": { "all": "あって" },
+      "te": {
+        "all": "あって"
+      },
       "potential": {
-        "aff_plain": ["ありえる", "ありうる", "あり得る"],
-        "aff_polite": ["ありえます", "あり得ます"],
-        "neg_plain": ["ありえない", "あり得ない"],
-        "neg_polite": ["ありえません", "あり得ません"]
+        "aff_plain": [
+          "ありえる",
+          "ありうる",
+          "あり得る"
+        ],
+        "aff_polite": [
+          "ありえます",
+          "あり得ます"
+        ],
+        "neg_plain": [
+          "ありえない",
+          "あり得ない"
+        ],
+        "neg_polite": [
+          "ありえません",
+          "あり得ません"
+        ]
       }
     }
   },
   "kuru": {
-    "bases": ["くる", "来る"],
+    "bases": [
+      "くる",
+      "来る"
+    ],
     "fallbackType": "ichidan",
     "stems": {
-      "くる": { "ku": "く", "ki": "き", "ko": "こ" },
-      "来る": { "ku": "来", "ki": "来", "ko": "来" }
+      "くる": {
+        "ku": "く",
+        "ki": "き",
+        "ko": "こ"
+      },
+      "来る": {
+        "ku": "来",
+        "ki": "来",
+        "ko": "来"
+      }
     },
     "overrides": {
       "present": {
         "aff_plain": "{ku}る",
         "aff_polite": "{ki}ます",
         "neg_plain": "{ko}ない",
-        "neg_polite": ["{ki}ません", "{ko}ないです"]
+        "neg_polite": [
+          "{ki}ません",
+          "{ko}ないです"
+        ]
       },
       "past": {
         "aff_plain": "{ki}た",
         "aff_polite": "{ki}ました",
         "neg_plain": "{ko}なかった",
-        "neg_polite": ["{ki}ませんでした", "{ko}なかったです"]
+        "neg_polite": [
+          "{ki}ませんでした",
+          "{ko}なかったです"
+        ]
       },
-      "te": { "all": "{ki}て" },
+      "te": {
+        "all": "{ki}て"
+      },
       "volitional": {
         "aff_plain": "{ko}よう",
         "aff_polite": "{ki}ましょう"
       },
-      "passive": {
-        "aff_plain": "{ko}られる",
-        "aff_polite": "{ko}られます",
-        "neg_plain": "{ko}られない",
-        "neg_polite": "{ko}られません"
-      },
-      "causative": {
-        "aff_plain": "{ko}させる",
-        "aff_polite": "{ko}させます",
-        "neg_plain": "{ko}させない",
-        "neg_polite": "{ko}させません"
-      },
-      "potential": {
-        "aff_plain": ["{ko}られる", "{ko}れる"],
-        "aff_polite": ["{ko}られます", "{ko}れます"],
-        "neg_plain": ["{ko}られない", "{ko}れない"],
-        "neg_polite": ["{ko}られません", "{ko}れません"]
-      },
-      "causativepassive": {
-        "aff_plain": "{ko}させられる",
-        "aff_polite": "{ko}させられます",
-        "neg_plain": "{ko}させられない",
-        "neg_polite": "{ko}させられません"
-      },
-      "imperative": { "all": "{ko}い" }
+      "imperative": {
+        "all": "{ko}い"
+      }
+    },
+    "derivations": {
+      "passive": [
+        {
+          "form": "{ko}られる",
+          "class": "ichidan"
+        }
+      ],
+      "causative": [
+        {
+          "form": "{ko}させる",
+          "class": "ichidan"
+        }
+      ],
+      "potential": [
+        {
+          "form": "{ko}られる",
+          "class": "ichidan"
+        },
+        {
+          "form": "{ko}れる",
+          "class": "ichidan"
+        }
+      ]
     }
   },
   "suru": {
-    "bases": ["する"],
+    "bases": [
+      "する"
+    ],
     "fallbackType": "ichidan",
     "overrides": {
       "present": {
         "aff_plain": "する",
         "aff_polite": "します",
         "neg_plain": "しない",
-        "neg_polite": ["しません", "しないです"]
+        "neg_polite": [
+          "しません",
+          "しないです"
+        ]
       },
       "past": {
         "aff_plain": "した",
         "aff_polite": "しました",
         "neg_plain": "しなかった",
-        "neg_polite": ["しませんでした", "しなかったです"]
+        "neg_polite": [
+          "しませんでした",
+          "しなかったです"
+        ]
       },
-      "te": { "all": "して" },
+      "te": {
+        "all": "して"
+      },
       "volitional": {
         "aff_plain": "しよう",
         "aff_polite": "しましょう"
       },
-      "passive": {
-        "aff_plain": "される",
-        "aff_polite": "されます",
-        "neg_plain": "されない",
-        "neg_polite": "されません"
-      },
-      "causative": {
-        "aff_plain": "させる",
-        "aff_polite": "させます",
-        "neg_plain": "させない",
-        "neg_polite": "させません"
-      },
-      "potential": {
-        "aff_plain": ["できる", "出来る"],
-        "aff_polite": ["できます", "出来ます"],
-        "neg_plain": ["できない", "出来ない"],
-        "neg_polite": ["できません", "出来ません"]
-      },
-      "causativepassive": {
-        "aff_plain": "させられる",
-        "aff_polite": "させられます",
-        "neg_plain": "させられない",
-        "neg_polite": "させられません"
-      },
-      "imperative": { "all": ["しろ", "せよ"] }
+      "imperative": {
+        "all": [
+          "しろ",
+          "せよ"
+        ]
+      }
+    },
+    "derivations": {
+      "passive": [
+        {
+          "form": "される",
+          "class": "ichidan"
+        }
+      ],
+      "causative": [
+        {
+          "form": "させる",
+          "class": "ichidan"
+        }
+      ],
+      "potential": [
+        {
+          "form": "できる",
+          "class": "ichidan"
+        },
+        {
+          "form": "出来る",
+          "class": "ichidan"
+        }
+      ]
     }
   }
 }
