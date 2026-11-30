@@ -91,6 +91,8 @@ $ npm run import-jlpt -- --add --levels 5,4 --dry-run   # preview adding N5/N4 v
 - **Matching.** A word matches a list entry by written form, or through JMdict when the list spells it differently (在る / 有る for ある, 綺麗 for きれい). Ambiguous kana such as はく stays untagged rather than guessed.
 - **What `--add` imports.** It brings in only words whose primary sense is a verb or adjective, through the same validated pipeline as `expand-words`. It reports what it skips: unsupported classes such as honorific くださる (v5aru) and 愛する (vs-s), katakana words, and ambiguous entries.
 
+In the app's options, **JLPT vocabulary** limits the drill to words at the chosen levels. Each conjugation form shows its level, and the **Select by JLPT level** buttons pick the forms up to N5 or N4. Form levels follow Waller's grammar lists (passive, potential, causative, causative-passive and volitional are N4 there), and are set by `jlpt` in `src/data/forms.json`.
+
 JLPT level data comes from [Jonathan Waller's JLPT resources](https://www.tanos.co.uk/jlpt/) (Creative Commons Attribution), via [open-anki-jlpt-decks](https://github.com/jamsinclair/open-anki-jlpt-decks) (MIT, © 2020 Jamie Sinclair). The source is pinned to a specific commit in `src/scripts/lib/jlpt.js`. Only the level tags are stored in this repository.
 
 ## To-do

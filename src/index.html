@@ -100,6 +100,7 @@
                             </table>
                             <hr>
                             <div id="verb-conjugation-type-group" class="options-group">
+                            <div id="verb-jlpt-presets" class="jlpt-presets"><span class="jlpt-presets-label">Select by JLPT level:</span></div>
                             <table style="width:100%" >
                                 <tr>
                                     <td><input id="verbpresent-checkbox" type="checkbox" name="verbpresent" class="verb-has-variations"><label for="verbpresent-checkbox">Present tense</label></td>
@@ -154,6 +155,7 @@
                                 <tr><td><input id="adjectiveirregular-checkbox" type="checkbox" name="adjectiveirregular"><label for="adjectiveirregular-checkbox">Irregular adjectives</label></td></tr>
                             </table>
                             <hr>
+                            <div id="adjective-jlpt-presets" class="jlpt-presets"><span class="jlpt-presets-label">Select by JLPT level:</span></div>
                             <table style="width:100%" class="options-group" id="adjective-conjugation-type-group">
                                 <tr>
                                     <td><input id="adjectivepresent-checkbox" type="checkbox" name="adjectivepresent" class="adjective-has-variations"><label for="adjectivepresent-checkbox">Present tense</label></td>
@@ -186,6 +188,25 @@
                             </div>
                         </div>
                     </div>
+                    <div id="jlpt-settings">
+                        <hr>
+                        <h3>JLPT vocabulary</h3>
+                        <p class="options-note">Drill words from these JLPT levels (unofficial lists). Conjugation levels are shown beside each form above.</p>
+                        <div class="options-indent">
+                            <table style="width:100%" class="options-group">
+                                <tr>
+                                    <td><input id="jlptn5-checkbox" type="checkbox" name="jlptn5"><label for="jlptn5-checkbox">N5</label></td>
+                                    <td rowspan="3" class="settings-error-text display-none">*Must choose at least 1 option from this category</td>
+                                </tr>
+                                <tr><td><input id="jlptn4-checkbox" type="checkbox" name="jlptn4"><label for="jlptn4-checkbox">N4</label></td></tr>
+                                <tr><td><input id="jlptn3-checkbox" type="checkbox" name="jlptn3"><label for="jlptn3-checkbox">N3</label></td></tr>
+                                <tr><td><input id="jlptn2-checkbox" type="checkbox" name="jlptn2"><label for="jlptn2-checkbox">N2</label></td></tr>
+                                <tr><td><input id="jlptn1-checkbox" type="checkbox" name="jlptn1"><label for="jlptn1-checkbox">N1</label></td></tr>
+                                <tr><td><input id="jlptnone-checkbox" type="checkbox" name="jlptnone"><label for="jlptnone-checkbox">Not on the JLPT lists</label></td></tr>
+                            </table>
+                        </div>
+                    </div>
+                    <p id="no-questions-error" class="display-none" role="alert">No questions match these settings. Try including more JLPT levels or word types.</p>
                     <div id="back-button-container">
                         <button type="submit" id="back-button">Back ↩</button>
                     </div>    

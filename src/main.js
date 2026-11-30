@@ -16,7 +16,9 @@ import {
 	getDefaultAdditiveSettings,
 	calculateMaxScoreIndex,
 	convertMaxScoreObjectsToV2,
+	initJlptOptions,
 } from "./settingManagement.js";
+import { WORD_LEVEL_SETTING_KEYS } from "./modules/levels.js";
 import { 
 	wordTypeToDisplayText
 } from "./modules/index.js"
@@ -440,6 +442,11 @@ class ConjugationApp {
 		document.addEventListener("touchend", this.onTouchEnd.bind(this));
 
 		optionsMenuInit();
+		initJlptOptions(words);
+		// The "no questions" message only applies to the settings it was shown for
+		document
+			.getElementById("options-form")
+			.addEventListener("change", () => toggleDisplayNone(document.getElementById("no-questions-error"), true));
 	}
 
 	loadMainView() {
@@ -601,6 +608,15 @@ class ConjugationApp {
 	backButtonClicked(e) {
 		e.preventDefault();
 
+		// Settings can combine into zero questions (e.g. N1 words only, before any N1 words are
+		// added); stay on the options screen rather than starting an empty drill.
+		const candidate = insertSettingsFromUi({ ...this.state.settings });
+		if (applyAllSettingsFilterWords(candidate, this.state.completeWordList).length === 0) {
+			toggleDisplayNone(document.getElementById("no-questions-error"), false);
+			return;
+		}
+		toggleDisplayNone(document.getElementById("no-questions-error"), true);
+
 		insertSettingsFromUi(this.state.settings);
 		localStorage.setItem("settings", JSON.stringify(this.state.settings));
 
@@ -705,6 +721,15 @@ class ConjugationApp {
 					JSON.stringify(this.state.maxScoreObjects)
 				);
 			}
+		}
+
+		// Saved settings can match no questions if the dictionary changed since they were saved;
+		// fall back to every JLPT level rather than starting an empty drill.
+		if (applyAllSettingsFilterWords(this.state.settings, this.state.completeWordList).length === 0) {
+			for (const key of WORD_LEVEL_SETTING_KEYS) this.state.settings[key] = true;
+			localStorage.setItem("settings", JSON.stringify(this.state.settings));
+			this.state.maxScoreIndex = calculateMaxScoreIndex(this.state.settings);
+			this.state.maxScoreObjects[this.state.maxScoreIndex] ??= new MaxScoreObject(0);
 		}
 
 		this.applySettingsUpdateWordList();

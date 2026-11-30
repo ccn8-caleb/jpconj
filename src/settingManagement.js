@@ -1,5 +1,13 @@
-import { orderedMaxScoreSettings, PARTS_OF_SPEECH } from "./constants.js";
+import { PARTS_OF_SPEECH } from "./constants.js";
 import { formsFor, settingKey } from "./modules/forms.js";
+import { maxScoreIndexFor } from "./modules/scores.js";
+import {
+	keepsWord,
+	formsUpToLevel,
+	formLevels,
+	countWordsByLevel,
+	WORD_LEVEL_SETTING_KEYS,
+} from "./modules/levels.js";
 import { MaxScoreObject } from "./main.js";
 import { toggleDisplayNone } from "./modules/utils.js";
 
@@ -81,6 +89,11 @@ export const getDefaultAdditiveSettings = () => {
 		.querySelectorAll('[type="checkbox"]');
 	for (let input of Array.from(conjugationInputs)) {
 		settings[input.name] = false;
+	}
+
+	// The JLPT word-level filter starts with every level included
+	for (const key of WORD_LEVEL_SETTING_KEYS) {
+		settings[key] = true;
 	}
 
 	return settings;
@@ -422,7 +435,8 @@ export function applyAllSettingsFilterWords(settings, completeWordList) {
 		}
 	}
 
-	return verbs.concat(adjectives);
+	// JLPT word-level filter (applies to verbs and adjectives alike)
+	return verbs.concat(adjectives).filter((word) => keepsWord(settings, word.wordJSON));
 }
 
 // The input to these functions is a "Word" object defined in main.js.
@@ -504,27 +518,9 @@ const questionRemoveFilters = {
  * @returns A string representation of a number value that uniquely identifies this combination of conjugation settings.
  */
 export function calculateMaxScoreIndex(settings) {
-	// We use bigint because
-	// 1) bitwise operators can only be performed on 32 bit binary numbers
-	// 2) even if we worked around the bitwise operators, JavaScript Numbers max out at 53 bits for integers,
-	//    which breaks this logic if there were ever more than 53 settings.
-	let bitFlipMask = 1n;
-	let maxScoreIndex = 0n;
-
 	// We only want to consider visible settings,
 	// because otherwise you'd have different max scores based on the values of the hidden settings
-	const visibleConjugationSettings = getVisibleConjugationSettings(settings);
-
-	// Each setting has a corresponding bit in the final maxScoreIndex, determined by its index in orderedMaxScoreSettings.
-	// If the setting is turned on, flip the bit from a 0 to a 1.
-	for (const setting of orderedMaxScoreSettings) {
-		if (visibleConjugationSettings[setting]) {
-			maxScoreIndex = maxScoreIndex | bitFlipMask;
-		}
-		bitFlipMask = bitFlipMask << 1n;
-	}
-
-	return maxScoreIndex.toString();
+	return maxScoreIndexFor(getVisibleConjugationSettings(settings));
 }
 
 // The old maxScoreObjects logic was losing scores whenever we added a new conjugation type.
@@ -746,4 +742,54 @@ export function getVisibleConjugationSettings(allSettings) {
 	}
 
 	return visibleSettings;
+}
+
+/**
+ * Sets up the JLPT parts of the options screen from the form registry and dictionary:
+ *  - a level badge beside each conjugation form's checkbox;
+ *  - "N5" / "N4" buttons that select exactly the forms up to that level;
+ *  - word counts beside the word-level checkboxes.
+ * @param {{verbs: Object[], adjectives: Object[]}} wordData dictionary entries
+ */
+export function initJlptOptions(wordData) {
+	for (const partOfSpeech of [PARTS_OF_SPEECH.verb, PARTS_OF_SPEECH.adjective]) {
+		for (const form of formsFor(partOfSpeech)) {
+			const label = document.querySelector(`label[for="${settingKey(partOfSpeech, form)}-checkbox"]`);
+			if (label && !label.querySelector(".jlpt-badge")) {
+				label.insertAdjacentHTML("beforeend", ` <span class="jlpt-badge">N${form.jlpt}</span>`);
+			}
+		}
+
+		const presets = document.getElementById(`${partOfSpeech}-jlpt-presets`);
+		const levels = formLevels(partOfSpeech);
+		if (!presets || levels.length < 2) {
+			// With every form at one level there is nothing to choose between
+			presets?.remove();
+			continue;
+		}
+		for (const level of levels) {
+			const button = document.createElement("button");
+			button.type = "button";
+			button.className = "jlpt-preset";
+			button.textContent = `N${level}`;
+			button.title = `Select the ${partOfSpeech} conjugations up to JLPT N${level}`;
+			button.addEventListener("click", () => {
+				const keep = new Set(formsUpToLevel(partOfSpeech, level).map((f) => settingKey(partOfSpeech, f)));
+				for (const form of formsFor(partOfSpeech)) {
+					const input = document.querySelector(`input[name="${settingKey(partOfSpeech, form)}"]`);
+					if (input) input.checked = keep.has(input.name);
+				}
+				showHideOptionsAndCheckErrors();
+			});
+			presets.appendChild(button);
+		}
+	}
+
+	const counts = countWordsByLevel([...wordData.verbs, ...wordData.adjectives]);
+	for (const [key, count] of Object.entries(counts)) {
+		const label = document.querySelector(`label[for="${key}-checkbox"]`);
+		if (label && !label.querySelector(".jlpt-count")) {
+			label.insertAdjacentHTML("beforeend", ` <span class="jlpt-count">(${count})</span>`);
+		}
+	}
 }

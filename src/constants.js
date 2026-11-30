@@ -11,8 +11,10 @@ export const CONJUGATION_TYPES = Object.freeze(
 	Object.fromEntries(FORMS.map((form) => [form.id, form.label]))
 );
 
-// Used to calculate maxScoreObjectsV2.
-// When new conjugation types are added, they should be appended to the bottom of this list.
+// Used to calculate maxScoreObjectsV2: each setting is one bit of a max-streak's index.
+// When new settings are added, they must be appended to the bottom of this list.
+// A "!" prefix inverts the bit (set when the setting is OFF). Settings that default to ON for
+// everyone use it, so existing users' indexes, and therefore their max streaks, don't change.
 export const orderedMaxScoreSettings = Object.freeze([
 	// OG settings
 	"verbu",
@@ -44,4 +46,11 @@ export const orderedMaxScoreSettings = Object.freeze([
 	"verbimperative",
 	// 11/29/25
 	"verbcausativepassive",
+	// 11/30/26: JLPT word-level filter (on by default, so inverted)
+	"!jlptn5",
+	"!jlptn4",
+	"!jlptn3",
+	"!jlptn2",
+	"!jlptn1",
+	"!jlptnone",
 ]);
