@@ -43,7 +43,7 @@ describe("Adjective Conjugations — Comprehensive Coverage", () => {
 			);
 			assert.deepEqual(
 				conjugateAdjective("静か", "na_adj", CONJUGATION_TYPES.present, false, true),
-				["静かじゃないです", "静かではありません"]
+				["静かじゃないです", "静かじゃありません", "静かではないです", "静かではありません"]
 			);
 		});
 
@@ -56,7 +56,7 @@ describe("Adjective Conjugations — Comprehensive Coverage", () => {
 			);
 			assert.deepEqual(
 				conjugateAdjective("静か", "na_adj", CONJUGATION_TYPES.past, false, true),
-				["静かじゃなかったです", "静かではありませんでした"]
+				["静かじゃなかったです", "静かじゃありませんでした", "静かではなかったです", "静かではありませんでした"]
 			);
 		});
 
@@ -66,33 +66,41 @@ describe("Adjective Conjugations — Comprehensive Coverage", () => {
 		});
 	});
 
-	describe("Irregular Adjectives (いい / 良い)", () => {
-		test("Present (Stem Preserved for Affirmative, Shifted for Negative)", () => {
-			assert.equal(conjugateAdjective("いい", "irr_adj", CONJUGATION_TYPES.present, true, false), "いい");
-			assert.equal(conjugateAdjective("いい", "irr_adj", CONJUGATION_TYPES.present, true, true), "いいです");
-			assert.equal(conjugateAdjective("いい", "irr_adj", CONJUGATION_TYPES.present, false, false), "よくない");
+	// いい is accepted in both its kana (よ-) and kanji (良-) spellings, as in the original app
+	describe("Irregular Adjectives (いい / 良い / かっこいい)", () => {
+		test("Present", () => {
+			assert.deepEqual(conjugateAdjective("いい", "irr_adj", CONJUGATION_TYPES.present, true, false), ["いい", "良い"]);
+			assert.deepEqual(conjugateAdjective("いい", "irr_adj", CONJUGATION_TYPES.present, true, true), ["いいです", "良いです"]);
+			assert.deepEqual(conjugateAdjective("いい", "irr_adj", CONJUGATION_TYPES.present, false, false), ["よくない", "良くない"]);
 			assert.deepEqual(
 				conjugateAdjective("いい", "irr_adj", CONJUGATION_TYPES.present, false, true),
-				["よくないです", "よくありません"]
+				["よくないです", "よくありません", "良くないです", "良くありません"]
 			);
 		});
 
-		test("Past (Stem Shifted to よ / 良)", () => {
-			assert.equal(conjugateAdjective("いい", "irr_adj", CONJUGATION_TYPES.past, true, false), "よかった");
-			assert.equal(conjugateAdjective("良い", "irr_adj", CONJUGATION_TYPES.past, true, false), "良かった");
-			assert.equal(conjugateAdjective("いい", "irr_adj", CONJUGATION_TYPES.past, true, true), "よかったです");
-			assert.equal(conjugateAdjective("いい", "irr_adj", CONJUGATION_TYPES.past, false, false), "よくなかった");
+		test("Past", () => {
+			assert.deepEqual(conjugateAdjective("いい", "irr_adj", CONJUGATION_TYPES.past, true, false), ["よかった", "良かった"]);
+			assert.deepEqual(conjugateAdjective("良い", "irr_adj", CONJUGATION_TYPES.past, true, false), ["よかった", "良かった"]);
+			assert.deepEqual(conjugateAdjective("いい", "irr_adj", CONJUGATION_TYPES.past, true, true), ["よかったです", "良かったです"]);
+			assert.deepEqual(conjugateAdjective("いい", "irr_adj", CONJUGATION_TYPES.past, false, false), ["よくなかった", "良くなかった"]);
 			assert.deepEqual(
 				conjugateAdjective("いい", "irr_adj", CONJUGATION_TYPES.past, false, true),
-				["よくなかったです", "よくありませんでした"]
+				["よくなかったです", "よくありませんでした", "良くなかったです", "良くありませんでした"]
 			);
 		});
 
 		test("Te-form & Adverbial", () => {
-			assert.equal(conjugateAdjective("いい", "irr_adj", CONJUGATION_TYPES.te, null, null), "よくて");
-			assert.equal(conjugateAdjective("良い", "irr_adj", CONJUGATION_TYPES.te, null, null), "良くて");
-			assert.equal(conjugateAdjective("いい", "irr_adj", "adverb", null, null), "よく");
-			assert.equal(conjugateAdjective("良い", "irr_adj", "adverb", null, null), "良く");
+			assert.deepEqual(conjugateAdjective("いい", "irr_adj", CONJUGATION_TYPES.te, null, null), ["よくて", "良くて"]);
+			assert.deepEqual(conjugateAdjective("良い", "irr_adj", "adverb", null, null), ["よく", "良く"]);
+		});
+
+		test("Compounds keep their prefix (かっこいい)", () => {
+			assert.deepEqual(conjugateAdjective("かっこいい", "irr_adj", CONJUGATION_TYPES.past, true, false), ["かっこよかった", "かっこ良かった"]);
+			assert.deepEqual(conjugateAdjective("かっこいい", "irr_adj", "adverb", null, null), ["かっこよく", "かっこ良く"]);
+		});
+
+		test("Regular adjectives ending in いい are not treated as irregular (かわいい)", () => {
+			assert.equal(conjugateAdjective("かわいい", "i_adj", CONJUGATION_TYPES.past, true, false), "かわいかった");
 		});
 	});
 

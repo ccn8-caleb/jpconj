@@ -476,13 +476,13 @@ const questionRemoveFilters = {
 		},
 
 		verbu: function (word) {
-			return word.wordJSON.type != "u";
+			return word.wordJSON.type !== "godan";
 		},
 		verbru: function (word) {
-			return word.wordJSON.type != "ru";
+			return word.wordJSON.type !== "ichidan";
 		},
 		verbirregular: function (word) {
-			return word.wordJSON.type != "irv";
+			return word.wordJSON.type !== "irr_verb";
 		},
 	},
 	adjectives: {
@@ -511,13 +511,13 @@ const questionRemoveFilters = {
 		},
 
 		adjectivei: function (word) {
-			return word.wordJSON.type != "i";
+			return word.wordJSON.type !== "i_adj";
 		},
 		adjectivena: function (word) {
-			return word.wordJSON.type != "na";
+			return word.wordJSON.type !== "na_adj";
 		},
 		adjectiveirregular: function (word) {
-			return word.wordJSON.type != "ira";
+			return word.wordJSON.type !== "irr_adj";
 		},
 	},
 };

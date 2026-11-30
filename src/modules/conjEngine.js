@@ -95,21 +95,17 @@ export function shiftKana(stem, vowel) {
 
 /** Combines base stems with standard form suffixes */
 export function applyForm(stems, suffixes, affirmative, polite) {
-	if (affirmative === null || polite === null) {
-		const stemList = [].concat(stems);
-		const suffixList = [].concat(suffixes.all || suffixes);
-		const results = stemList.flatMap((stem) => suffixList.map((s) => stem + s));
-		return results.length === 1 ? results[0] : results;
+	const formOnly = affirmative == null || polite == null;
+	const key = formOnly ? "all" : `${affirmative ? "aff" : "neg"}_${polite ? "polite" : "plain"}`;
+	// A bare string/array is a form-only suffix (e.g. te-form)
+	const raw = typeof suffixes === "string" || Array.isArray(suffixes) ? suffixes : suffixes[key];
+
+	const suffixList = [].concat(raw ?? []);
+	if (suffixList.length === 0 || suffixList.some((s) => typeof s !== "string")) {
+		throw new Error(`applyForm: no "${key}" variant defined for this form`);
 	}
 
-	const key = `${affirmative ? "aff" : "neg"}_${polite ? "polite" : "plain"}`;
-	const suffixList = [].concat(suffixes[key] || []);
-	const stemList = [].concat(stems);
-
-	const results = stemList.flatMap((stem) =>
-		suffixList.map((s) => stem + s)
-	);
-
+	const results = [].concat(stems).flatMap((stem) => suffixList.map((s) => stem + s));
 	return results.length === 1 ? results[0] : results;
 }
 
@@ -117,6 +113,9 @@ export function applyForm(stems, suffixes, affirmative, polite) {
  * Pure Standard Conjugator for regular Godan & Ichidan verbs.
  */
 export function conjugateStandard(base, type, conjugationType, aff, pol) {
+	if (type !== "godan" && type !== "ichidan") {
+		throw new Error(`conjugateStandard: unsupported verb class "${type}" for ${base}`);
+	}
 	const lastChar = base.slice(-1);
 	const stem = type === "godan" ? shiftKana(base, "i") : base.slice(0, -1);
 	const normType = normalizeKey(conjugationType);
@@ -157,9 +156,9 @@ export function conjugateStandard(base, type, conjugationType, aff, pol) {
 		case "volitional": {
 			const affPlain = type === "godan" ? shiftKana(base, "o") + "う" : stem + "よう";
 			const negPlain = type === "godan" ? shiftKana(base, "a") + "ないだろう" : stem + "ないだろう";
-			const negPolite = type === "godan" 
-				? [stem + "ましょう", shiftKana(base, "a") + "ないでしょう"] 
-				: [stem + "ましょう", stem + "ないでしょう"];
+			const negPolite = type === "godan"
+				? shiftKana(base, "a") + "ないでしょう"
+				: stem + "ないでしょう";
 
 			return applyForm("", {
 				aff_plain: affPlain,
@@ -239,54 +238,89 @@ export function conjugateStandard(base, type, conjugationType, aff, pol) {
  * Main Conjugation Router.
  */
 export function conjugateVerb(baseWord, type, conjugationType, aff, pol, groupKey = null) {
-	const { ruleKey, matchedBase } = resolveIrregular(baseWord, groupKey);
-	const rule = irregularRules[ruleKey];
-
-	if (rule) {
-		const overrideMap = findOverrideMap(rule, conjugationType);
-
-		if (overrideMap) {
-			const formKey = (aff === null || aff === undefined || pol === null || pol === undefined)
-				? "all"
-				: `${aff ? "aff" : "neg"}_${pol ? "polite" : "plain"}`;
-
-			// Strictly check formKey or 'all' — do NOT fall back to Object.values(overrideMap)[0]
-			const override = overrideMap[formKey] ?? overrideMap.all;
-
-			if (override) {
-				const prefix = baseWord.slice(0, baseWord.length - matchedBase.length);
-				const process = (val) => {
-					let conjugatedPart = val;
-					if (val.startsWith("+")) {
-						const matchedStem = matchedBase.slice(0, -1);
-						conjugatedPart = matchedStem + val.slice(1);
-					}
-					return prefix + conjugatedPart;
-				};
-
-				return Array.isArray(override) ? override.map(process) : process(override);
-			}
-		}
-
-		// Fall back to standard engine (Godan) when polite form is not explicitly overridden
-		return conjugateStandard(baseWord, rule.fallbackType || "godan", conjugationType, aff, pol);
+	// Volitional is only drilled in the affirmative; the question builder passes aff = null for it.
+	if (normalizeKey(conjugationType) === "volitional" && aff == null && pol != null) {
+		aff = true;
 	}
 
-	return conjugateStandard(baseWord, type, conjugationType, aff, pol);
+	// Irregular rules are matched by suffix to support compounds (勉強する, 持って行く), but only for
+	// words flagged irr_verb; for regular classes only an exact base match counts (else つくる → くる).
+	const { ruleKey, matchedBase } = type === "irr_verb"
+		? resolveIrregular(baseWord, groupKey)
+		: IRREGULAR_BASE_INDEX.has(baseWord)
+			? { ruleKey: IRREGULAR_BASE_INDEX.get(baseWord), matchedBase: baseWord }
+			: { ruleKey: null, matchedBase: null };
+	const rule = irregularRules[ruleKey];
+
+	if (!rule) {
+		if (type === "irr_verb") {
+			throw new Error(`conjugateVerb: no irregular rule matches ${baseWord}`);
+		}
+		return conjugateStandard(baseWord, type, conjugationType, aff, pol);
+	}
+
+	const overrideMap = findOverrideMap(rule, conjugationType);
+
+	if (overrideMap) {
+		const formKey = (aff === null || aff === undefined || pol === null || pol === undefined)
+			? "all"
+			: `${aff ? "aff" : "neg"}_${pol ? "polite" : "plain"}`;
+
+		// Strictly check formKey or 'all' — do NOT fall back to Object.values(overrideMap)[0]
+		const override = overrideMap[formKey] ?? overrideMap.all;
+
+		if (override) {
+			const prefix = baseWord.slice(0, baseWord.length - matchedBase.length);
+			const stemTokens = rule.stems?.[matchedBase] ?? {};
+			const process = (val) => {
+				let conjugatedPart = val;
+				if (val.startsWith("+")) {
+					// "+x": replace the final kana of the matched base with x
+					const matchedStem = matchedBase.slice(0, -1);
+					conjugatedPart = matchedStem + val.slice(1);
+				}
+				// "{token}": spelling-specific stem, e.g. {ko} -> こ for くる but 来 for 来る
+				conjugatedPart = conjugatedPart.replace(/\{(\w+)\}/g, (m, token) => {
+					if (!(token in stemTokens)) {
+						throw new Error(`Irregular rule "${ruleKey}" has no stem token {${token}} for ${matchedBase}`);
+					}
+					return stemTokens[token];
+				});
+				return prefix + conjugatedPart;
+			};
+
+			return Array.isArray(override) ? override.map(process) : process(override);
+		}
+	}
+
+	// Forms the rule doesn't override conjugate regularly using the rule's fallback class
+	return conjugateStandard(baseWord, rule.fallbackType || "godan", conjugationType, aff, pol);
 }
 /**
  * Adjective Conjugator for い-adjectives, な-adjectives, and irregular adjectives (いい / 良い).
  */
 export function conjugateAdjective(baseWord, type, conjugationType, aff, pol) {
 	const normType = normalizeKey(conjugationType);
+
+	// いい (and compounds like かっこいい) conjugate from よ/良; accept both spellings.
+	const iiSuffix = ["いい", "良い"].find((s) => baseWord.endsWith(s));
+	// Suffix matching only applies to words flagged irr_adj; かわいい is a regular い-adjective.
 	const isIrr = type === "irr_adj" || baseWord === "いい" || baseWord === "良い";
+	if (isIrr && iiSuffix === undefined) {
+		throw new Error(`Unsupported irregular adjective: ${baseWord}`);
+	}
 
 	let actualType = type;
 	let stem = baseWord;
 
 	if (isIrr) {
 		actualType = "i_adj";
-		stem = baseWord === "良い" ? "良" : "よ";
+		const prefix = baseWord.slice(0, -iiSuffix.length);
+		stem = [prefix + "よ", prefix + "良"];
+		if (normType === "present" && aff) {
+			const dictForms = [prefix + "いい", prefix + "良い"];
+			return applyForm(dictForms, { aff_plain: "", aff_polite: "です" }, true, pol);
+		}
 	} else if (actualType === "i_adj") {
 		stem = baseWord.endsWith("い") ? baseWord.slice(0, -1) : baseWord;
 	}
@@ -294,9 +328,6 @@ export function conjugateAdjective(baseWord, type, conjugationType, aff, pol) {
 	if (actualType === "i_adj") {
 		switch (normType) {
 			case "present":
-				if (isIrr && aff && !pol) return baseWord;
-				if (isIrr && aff && pol) return baseWord + "です";
-
 				return applyForm(stem, {
 					aff_plain: "い",
 					aff_polite: "いです",
@@ -313,11 +344,11 @@ export function conjugateAdjective(baseWord, type, conjugationType, aff, pol) {
 				}, aff, pol);
 
 			case "te":
-				return stem + "くて";
+				return applyForm(stem, { all: "くて" }, null, null);
 
 			case "adverb":
 			case "adverbial":
-				return stem + "く";
+				return applyForm(stem, { all: "く" }, null, null);
 
 			default:
 				throw new Error(`Unsupported adjective conjugation type: ${conjugationType}`);
@@ -331,7 +362,7 @@ export function conjugateAdjective(baseWord, type, conjugationType, aff, pol) {
 					aff_plain: "だ",
 					aff_polite: "です",
 					neg_plain: ["じゃない", "ではない"],
-					neg_polite: ["じゃないです", "ではありません"],
+					neg_polite: ["じゃないです", "じゃありません", "ではないです", "ではありません"],
 				}, aff, pol);
 
 			case "past":
@@ -339,7 +370,7 @@ export function conjugateAdjective(baseWord, type, conjugationType, aff, pol) {
 					aff_plain: "だった",
 					aff_polite: "でした",
 					neg_plain: ["じゃなかった", "ではなかった"],
-					neg_polite: ["じゃなかったです", "ではありませんでした"],
+					neg_polite: ["じゃなかったです", "じゃありませんでした", "ではなかったです", "ではありませんでした"],
 				}, aff, pol);
 
 			case "te":

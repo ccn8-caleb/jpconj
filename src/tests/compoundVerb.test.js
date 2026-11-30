@@ -8,42 +8,42 @@ describe("Compound Irregular Verbs — Comprehensive Coverage", () => {
 
 	describe("iku Compounds (持って行く / 持っていく)", () => {
 		test("Present (Affirmative & Negative, Plain & Polite)", () => {
-			assert.equal(conjugateVerb("持って行く", "godan", CONJUGATION_TYPES.present, true, false), "持って行く");
-			assert.equal(conjugateVerb("持って行く", "godan", CONJUGATION_TYPES.present, true, true), "持って行きます");
-			assert.equal(conjugateVerb("持って行く", "godan", CONJUGATION_TYPES.present, false, false), "持って行かない");
+			assert.equal(conjugateVerb("持って行く", "irr_verb", CONJUGATION_TYPES.present, true, false), "持って行く");
+			assert.equal(conjugateVerb("持って行く", "irr_verb", CONJUGATION_TYPES.present, true, true), "持って行きます");
+			assert.equal(conjugateVerb("持って行く", "irr_verb", CONJUGATION_TYPES.present, false, false), "持って行かない");
 			assert.deepEqual(
-				conjugateVerb("持って行く", "godan", CONJUGATION_TYPES.present, false, true),
+				conjugateVerb("持って行く", "irr_verb", CONJUGATION_TYPES.present, false, true),
 				["持って行きません", "持って行かないです"]
 			);
 		});
 
 		test("Past (Affirmative & Negative, Plain & Polite)", () => {
-			assert.equal(conjugateVerb("持って行く", "godan", CONJUGATION_TYPES.past, true, false), "持って行った");
-			assert.equal(conjugateVerb("持って行く", "godan", CONJUGATION_TYPES.past, true, true), "持って行きました");
-			assert.equal(conjugateVerb("持って行く", "godan", CONJUGATION_TYPES.past, false, false), "持って行かなかった");
+			assert.equal(conjugateVerb("持って行く", "irr_verb", CONJUGATION_TYPES.past, true, false), "持って行った");
+			assert.equal(conjugateVerb("持って行く", "irr_verb", CONJUGATION_TYPES.past, true, true), "持って行きました");
+			assert.equal(conjugateVerb("持って行く", "irr_verb", CONJUGATION_TYPES.past, false, false), "持って行かなかった");
 			assert.deepEqual(
-				conjugateVerb("持って行く", "godan", CONJUGATION_TYPES.past, false, true),
+				conjugateVerb("持って行く", "irr_verb", CONJUGATION_TYPES.past, false, true),
 				["持って行きませんでした", "持って行かなかったです"]
 			);
 		});
 
 		test("Te-form", () => {
-			assert.equal(conjugateVerb("持って行く", "godan", CONJUGATION_TYPES.te, null, null), "持って行って");
-			assert.equal(conjugateVerb("持っていく", "godan", CONJUGATION_TYPES.te, null, null), "持っていって");
+			assert.equal(conjugateVerb("持って行く", "irr_verb", CONJUGATION_TYPES.te, null, null), "持って行って");
+			assert.equal(conjugateVerb("持っていく", "irr_verb", CONJUGATION_TYPES.te, null, null), "持っていって");
 		});
 
 		test("Volitional", () => {
-			assert.equal(conjugateVerb("持って行く", "godan", CONJUGATION_TYPES.volitional, true, false), "持って行こう");
-			assert.equal(conjugateVerb("持って行く", "godan", CONJUGATION_TYPES.volitional, true, true), "持って行きましょう");
+			assert.equal(conjugateVerb("持って行く", "irr_verb", CONJUGATION_TYPES.volitional, true, false), "持って行こう");
+			assert.equal(conjugateVerb("持って行く", "irr_verb", CONJUGATION_TYPES.volitional, true, true), "持って行きましょう");
 		});
 
 		test("Passive, Causative, Potential, Imperative, Causative-Passive", () => {
-			assert.equal(conjugateVerb("持って行く", "godan", CONJUGATION_TYPES.passive, true, false), "持って行かれる");
-			assert.equal(conjugateVerb("持って行く", "godan", CONJUGATION_TYPES.causative, true, false), "持って行かせる");
-			assert.equal(conjugateVerb("持って行く", "godan", CONJUGATION_TYPES.potential, true, false), "持って行ける");
-			assert.equal(conjugateVerb("持って行く", "godan", CONJUGATION_TYPES.imperative, null, null), "持って行け");
+			assert.equal(conjugateVerb("持って行く", "irr_verb", CONJUGATION_TYPES.passive, true, false), "持って行かれる");
+			assert.equal(conjugateVerb("持って行く", "irr_verb", CONJUGATION_TYPES.causative, true, false), "持って行かせる");
+			assert.equal(conjugateVerb("持って行く", "irr_verb", CONJUGATION_TYPES.potential, true, false), "持って行ける");
+			assert.equal(conjugateVerb("持って行く", "irr_verb", CONJUGATION_TYPES.imperative, null, null), "持って行け");
 			assert.deepEqual(
-				conjugateVerb("持って行く", "godan", CONJUGATION_TYPES.causativePassive, true, false),
+				conjugateVerb("持って行く", "irr_verb", CONJUGATION_TYPES.causativePassive, true, false),
 				["持って行かせられる", "持って行かされる"]
 			);
 		});

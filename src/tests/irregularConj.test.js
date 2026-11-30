@@ -67,24 +67,59 @@ describe("Irregular Conjugation Engine — Complete Coverage", () => {
 	});
 
 	describe("kuru / 来る / くる", () => {
-		test("Present (Affirmative & Negative, Plain & Polite)", () => {
-			assert.equal(conjugateVerb("来る", "irr_verb", CONJUGATION_TYPES.present, true, false), "くる");
-			assert.equal(conjugateVerb("来る", "irr_verb", CONJUGATION_TYPES.present, true, true), "きます");
-			assert.equal(conjugateVerb("来る", "irr_verb", CONJUGATION_TYPES.present, false, false), "こない");
+		test("Kanji spelling keeps 来 as the stem", () => {
+			assert.equal(conjugateVerb("来る", "irr_verb", CONJUGATION_TYPES.present, true, false), "来る");
+			assert.equal(conjugateVerb("来る", "irr_verb", CONJUGATION_TYPES.present, true, true), "来ます");
+			assert.equal(conjugateVerb("来る", "irr_verb", CONJUGATION_TYPES.present, false, false), "来ない");
 			assert.deepEqual(
 				conjugateVerb("来る", "irr_verb", CONJUGATION_TYPES.present, false, true),
-				["きません", "こないです"]
+				["来ません", "来ないです"]
 			);
+			assert.equal(conjugateVerb("来る", "irr_verb", CONJUGATION_TYPES.past, true, false), "来た");
+			assert.equal(conjugateVerb("来る", "irr_verb", CONJUGATION_TYPES.imperative, null, null), "来い");
 		});
 
-		test("Past & Te-form & Volitional & Imperative", () => {
-			assert.equal(conjugateVerb("来る", "irr_verb", CONJUGATION_TYPES.past, true, false), "きた");
-			assert.equal(conjugateVerb("来る", "irr_verb", CONJUGATION_TYPES.past, true, true), "きました");
+		test("Kana spelling uses き / こ / く stems", () => {
+			assert.equal(conjugateVerb("くる", "irr_verb", CONJUGATION_TYPES.present, true, true), "きます");
+			assert.equal(conjugateVerb("くる", "irr_verb", CONJUGATION_TYPES.present, false, false), "こない");
+			assert.equal(conjugateVerb("くる", "irr_verb", CONJUGATION_TYPES.past, true, true), "きました");
 			assert.equal(conjugateVerb("くる", "irr_verb", CONJUGATION_TYPES.te, null, null), "きて");
-			assert.equal(conjugateVerb("来る", "irr_verb", CONJUGATION_TYPES.volitional, true, false), "こよう");
-			assert.equal(conjugateVerb("来る", "irr_verb", CONJUGATION_TYPES.imperative, null, null), "こい");
+			assert.equal(conjugateVerb("くる", "irr_verb", CONJUGATION_TYPES.volitional, true, false), "こよう");
+			assert.equal(conjugateVerb("くる", "irr_verb", CONJUGATION_TYPES.imperative, null, null), "こい");
+		});
+
+		test("Passive, Causative, Potential, Causative-Passive", () => {
+			assert.equal(conjugateVerb("くる", "irr_verb", CONJUGATION_TYPES.passive, true, false), "こられる");
+			assert.equal(conjugateVerb("くる", "irr_verb", CONJUGATION_TYPES.causative, false, true), "こさせません");
+			assert.deepEqual(conjugateVerb("くる", "irr_verb", CONJUGATION_TYPES.potential, true, false), ["こられる", "これる"]);
+			assert.deepEqual(conjugateVerb("来る", "irr_verb", CONJUGATION_TYPES.potential, true, false), ["来られる", "来れる"]);
+			assert.equal(conjugateVerb("くる", "irr_verb", CONJUGATION_TYPES.causativePassive, true, false), "こさせられる");
 		});
 	});
+
+	describe("tou / 問う", () => {
+		test("Te and plain past keep the う", () => {
+			assert.equal(conjugateVerb("問う", "irr_verb", CONJUGATION_TYPES.te, null, null), "問うて");
+			assert.equal(conjugateVerb("とう", "irr_verb", CONJUGATION_TYPES.past, true, false), "とうた");
+		});
+		test("Other forms conjugate as godan", () => {
+			assert.equal(conjugateVerb("問う", "irr_verb", CONJUGATION_TYPES.present, false, false), "問わない");
+			assert.equal(conjugateVerb("問う", "irr_verb", CONJUGATION_TYPES.potential, true, false), "問える");
+		});
+	});
+
+	describe("aru potential & suru causative-passive", () => {
+		test("ある's potential is ありえる / ありうる", () => {
+			assert.deepEqual(
+				conjugateVerb("ある", "irr_verb", CONJUGATION_TYPES.potential, true, false),
+				["ありえる", "ありうる", "あり得る"]
+			);
+		});
+		test("する / 勉強する causative-passive", () => {
+			assert.equal(conjugateVerb("する", "irr_verb", CONJUGATION_TYPES.causativePassive, true, false), "させられる");
+			assert.equal(conjugateVerb("勉強する", "irr_verb", CONJUGATION_TYPES.causativePassive, false, true), "勉強させられません");
+		});
+	});;
 
 	describe("suru / する", () => {
 		test("Present & Past", () => {
