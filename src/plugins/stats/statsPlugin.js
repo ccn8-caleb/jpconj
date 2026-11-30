@@ -1,7 +1,21 @@
 import "./statsPlugin.css";
-import { StatsManager} from "./statsManager.js";
+import { StatsManager } from "./statsManager.js";
+import { MAX_BOX, MINUTE, HOUR, DAY } from "../../modules/scheduler.js";
 
 const statsManager = new StatsManager();
+
+/** "now", "in 5 min", "in 3 h", "in 2 d" */
+function describeDue(due, now = Date.now()) {
+	if (due === undefined) return "–";
+	const wait = due - now;
+	if (wait <= 0) return "now";
+	if (wait < HOUR) return `in ${Math.ceil(wait / MINUTE)} min`;
+	if (wait < DAY) return `in ${Math.round(wait / HOUR)} h`;
+	return `in ${Math.round(wait / DAY)} d`;
+}
+
+/** Mastery as "box/max", e.g. "3/7"; "–" for counts imported from older versions */
+const describeBox = (box) => (box === undefined ? "–" : `${box}/${MAX_BOX}`);
 
 export class StatsPlugin {
 	constructor() {
@@ -16,6 +30,8 @@ export class StatsPlugin {
 
 		// Inject button and set up UI overlays once core app boots
 		eventBus.on("app:init", ({ app }) => {
+			// All-time statistics are the app's learning progress (modules/progress.js)
+			statsManager.attach(app.progress, (id) => app.wordsById?.get(id));
 			this.injectStatsButton(app);
 		});
 	}
@@ -60,6 +76,8 @@ export class StatsPlugin {
 			"Accuracy (%)",
 			"Correct",
 			"Total",
+			"Mastery",
+			"Next review",
 		];
 
 		const rows = data.map((item) => [
@@ -72,6 +90,8 @@ export class StatsPlugin {
 			item.percentage,
 			item.correct,
 			item.total,
+			`"${describeBox(item.box)}"`,
+			`"${item.due === undefined ? "" : new Date(item.due).toISOString()}"`,
 		]);
 
 		const csvContent =
@@ -126,6 +146,8 @@ export class StatsPlugin {
 				<td>${item.affirmative}</td>
 				<td>${item.percentage}%</td>
 				<td>${item.correct}/${item.total}</td>
+				<td>${describeBox(item.box)}</td>
+				<td>${describeDue(item.due)}</td>
 			</tr>
 		`
 			)
@@ -151,6 +173,8 @@ export class StatsPlugin {
 								<th>Polarity</th>
 								<th>Accuracy</th>
 								<th>Count</th>
+								<th title="Spaced-repetition box: higher means reviewed less often">Mastery</th>
+								<th>Next review</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -177,7 +201,7 @@ export class StatsPlugin {
 
 		document.getElementById("reset-stats-btn").addEventListener("click", (evt) => {
 			evt.stopPropagation();
-			if (confirm("Are you sure you want to reset all saved aggregate statistics?")) {
+			if (confirm("Reset all saved statistics and learning progress? Every question will be treated as new.")) {
 				statsManager.resetAllData();
 				modal.remove();
 				this.showStatsOverlay(app);

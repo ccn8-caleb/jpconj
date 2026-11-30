@@ -53,6 +53,22 @@ Derived forms are ordinary verbs, so they combine with every ending; for example
 
 `src/tests/forms.test.js` fails with a specific message until every step is done. `src/tests/integration.test.js` then checks every question for every word in the dictionary.
 
+## Spaced repetition
+
+Every question (a word in one form, e.g. 食べる, past, negative, polite) has a progress record saved in the browser (`localStorage`, key `jconj_progress_v1`). Scheduling lives in `src/modules/scheduler.js`; saving lives in `src/modules/progress.js`.
+
+- **Answers move questions between boxes.** A correct answer moves a question up a box and pushes its next review further out: 5 minutes, 1 hour, 1 day, 3 days, 1 week, 3 weeks, then 2 months. A question you knew the first time waits an hour.
+- **A miss comes back soon.** A wrong answer drops the question to box 0, and it returns after two other questions, as in the original app.
+- **What gets asked next,** in order:
+  1. Questions you just missed.
+  2. Questions due for review, with new questions mixed in about a quarter of the time.
+  3. New questions.
+  4. If everything has been seen, the questions coming due soonest.
+- **What you see.** The label between the streak counters says why a question was chosen (New, Review, Again or Practice) and how many are due. The Stats window shows each question's accuracy, mastery box and next review.
+- **Older data.** All-time counts from older versions of the stats plugin are imported once.
+
+Plugins can listen for `question:shown` (`{ word, reason, counts }`) and `answer:submitted` on the event bus.
+
 ## Words
 
 Words live in `src/data/dict/verbs.json` and `src/data/dict/adjectives.json`, one entry per line:

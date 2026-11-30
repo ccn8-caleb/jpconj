@@ -17,26 +17,31 @@ if (typeof globalThis.localStorage === "undefined") {
 }
 
 import { StatsManager } from "../plugins/stats/statsManager.js";
+import { ProgressStore, itemKey } from "../modules/progress.js";
 
 describe("Headless Stats Manager", () => {
-	test("saves and retrieves aggregate performance from localStorage mock", () => {
+	test("session stats come from answers; all-time stats from the progress store", () => {
+		const progress = new ProgressStore(globalThis.localStorage);
+		progress.reset();
 		const statsManager = new StatsManager();
+		const entry = { word: "飲む", reading: "のむ", type: "godan", meaning: "drink" };
+		statsManager.attach(progress, (id) => (id === "飲む" ? entry : undefined));
 
-		const mockWord = {
-			wordJSON: { word: "飲む", reading: "のむ", type: "godan", meaning: "drink" },
-			conjugation: { type: "present", polite: true, affirmative: true },
-		};
-
+		const mockWord = { wordJSON: entry, conjugation: { type: "Present", polite: true, affirmative: true } };
+		progress.record(itemKey(mockWord.wordJSON, mockWord.conjugation), true, 1000);
 		statsManager.recordAnswer(mockWord, true);
 
-		// Verify session summary
-		const summary = statsManager.getSessionSummary();
-		assert.equal(summary.total, 1);
-		assert.equal(summary.correct, 1);
-		assert.equal(summary.percentage, 100);
+		assert.deepEqual(statsManager.getSessionSummary(), { total: 1, correct: 1, percentage: 100 });
+		const [row] = statsManager.getAggregateBreakdown();
+		assert.equal(row.wordBase, "飲む");
+		assert.equal(row.english, "drink");
+		assert.equal(row.partOfSpeech, "godan");
+		assert.equal(row.conjugationType, "Present");
+		assert.deepEqual([row.polite, row.affirmative, row.correct, row.total, row.percentage], ["polite", "affirmative", 1, 1, 100]);
+		assert.ok(row.box > 0 && row.due > 1000);
 
-		// Verify mock storage updated
-		assert.notEqual(globalThis.localStorage.getItem("jconj_aggregate_stats_v1"), null);
+		statsManager.resetAllData();
+		assert.deepEqual(statsManager.getAggregateBreakdown(), []);
 	});
 });
 
@@ -53,12 +58,19 @@ describe("Conjugation Engine", () => {
 describe("Headless EventBus & Stats Integration", () => {
   test("records session accuracy and updates aggregate breakdown on event emission", () => {
     const eventBus = new EventBus();
+    const progress = new ProgressStore(globalThis.localStorage);
+    progress.reset();
     const statsManager = new StatsManager();
+    statsManager.attach(progress, () => undefined);
 
-    // Subscribe statsManager to eventBus directly in Node environment
+    // As in the app: the app records progress, then plugins hear about the answer
     eventBus.on("answer:submitted", ({ word, isCorrect }) => {
       statsManager.recordAnswer(word, isCorrect);
     });
+    const answer = (word, userInput, isCorrect) => {
+      progress.record(itemKey(word.wordJSON, word.conjugation), isCorrect);
+      eventBus.emit("answer:submitted", { word, userInput, isCorrect });
+    };
 
     const mockWord = {
       wordJSON: { word: "始める", reading: "はじめる", furigana: [["始", "はじ"], ["める"]], type: "ichidan", meaning: "begin" },
@@ -66,9 +78,9 @@ describe("Headless EventBus & Stats Integration", () => {
     };
 
     // Emit 3 simulated answer events
-    eventBus.emit("answer:submitted", { word: mockWord, userInput: "はじめさせられない", isCorrect: true });
-    eventBus.emit("answer:submitted", { word: mockWord, userInput: "はじめさせる", isCorrect: false });
-    eventBus.emit("answer:submitted", { word: mockWord, userInput: "はじめさせられない", isCorrect: true });
+    answer(mockWord, "はじめさせられない", true);
+    answer(mockWord, "はじめさせる", false);
+    answer(mockWord, "はじめさせられない", true);
 
     // Assert session summary stats directly in memory
     const session = statsManager.getSessionSummary();

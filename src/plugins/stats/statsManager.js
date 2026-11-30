@@ -1,58 +1,33 @@
 // src/plugins/stats/statsManager.js
-import { wordId } from "../../modules/words.js";
+//
+// Session statistics live here; all-time statistics come from the app's ProgressStore
+// (modules/progress.js), the same records the scheduler uses. Earlier versions kept their own
+// all-time counts under "jconj_aggregate_stats_v1"; the app imports those into the store once.
+import { parseItemKey, LEGACY_STATS_KEY } from "../../modules/progress.js";
+import { getForm } from "../../modules/forms.js";
 
-const STATS_STORAGE_KEY = "jconj_aggregate_stats_v1";
+const tri = (value, yes, no) => (value === true ? yes : value === false ? no : "na");
 
 export class StatsManager {
 	constructor() {
-		this.session = { total: 0, correct: 0, breakdown: {} };
-		this.aggregates = this.loadAggregates();
+		this.session = { total: 0, correct: 0 };
+		this.progress = null;
+		this.lookupWord = () => undefined;
 	}
 
-	loadAggregates() {
-		try {
-			const saved = localStorage.getItem(STATS_STORAGE_KEY);
-			return saved ? JSON.parse(saved) : {};
-		} catch (e) {
-			return {};
-		}
-	}
-
-	saveAggregates() {
-		try {
-			localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(this.aggregates));
-		} catch (e) {
-			console.error("Failed to save stats", e);
-		}
-	}
-
-	generateKey(word) {
-		// The written form (行く), the same text earlier versions derived from the furigana HTML, so keys
-		// saved by older versions keep matching. Homographs use their explicit id (開く(ひらく)).
-		const wordBase = wordId(word.wordJSON);
-		const pos = word.wordJSON.type;
-		const type = word.conjugation.type;
-		const polite = word.conjugation.polite === true ? "polite" : word.conjugation.polite === false ? "plain" : "na";
-		const affirmative = word.conjugation.affirmative === true ? "affirmative" : word.conjugation.affirmative === false ? "negative" : "na";
-		return `${wordBase}:${pos}:${type}:${polite}:${affirmative}`;
+	/**
+	 * Connects the all-time statistics to the app's progress.
+	 * @param {import("../../modules/progress.js").ProgressStore} progress
+	 * @param {(wordId: string) => Object|undefined} lookupWord dictionary entry for a word id
+	 */
+	attach(progress, lookupWord) {
+		this.progress = progress;
+		this.lookupWord = lookupWord ?? (() => undefined);
 	}
 
 	recordAnswer(word, isCorrect) {
-		const key = this.generateKey(word);
-		const english = word.wordJSON.meaning || "";
-
 		this.session.total += 1;
 		if (isCorrect) this.session.correct += 1;
-
-		if (!this.session.breakdown[key]) this.session.breakdown[key] = { correct: 0, total: 0 };
-		this.session.breakdown[key].total += 1;
-		if (isCorrect) this.session.breakdown[key].correct += 1;
-
-		if (!this.aggregates[key]) this.aggregates[key] = { correct: 0, total: 0, english };
-		this.aggregates[key].total += 1;
-		if (isCorrect) this.aggregates[key].correct += 1;
-
-		this.saveAggregates();
 	}
 
 	getSessionSummary() {
@@ -60,19 +35,41 @@ export class StatsManager {
 		return { total: this.session.total, correct: this.session.correct, percentage: pct };
 	}
 
+	/** One row per question answered at least once, with accuracy and scheduling. */
 	getAggregateBreakdown() {
+		if (!this.progress) return [];
 		const result = [];
-		for (const [key, data] of Object.entries(this.aggregates)) {
-			const [wordBase, pos, type, polite, affirmative] = key.split(":");
-			const percentage = data.total > 0 ? Math.round((data.correct / data.total) * 100) : 0;
-			result.push({ key, wordBase, english: data.english || "", partOfSpeech: pos, conjugationType: type, polite, affirmative, correct: data.correct, total: data.total, percentage });
+		for (const [key, record] of this.progress.entries()) {
+			if (!(record.seen > 0)) continue;
+			const { wordId, formId, affirmative, polite } = parseItemKey(key);
+			const entry = this.lookupWord(wordId);
+			result.push({
+				key,
+				wordBase: wordId,
+				english: entry?.meaning ?? "",
+				partOfSpeech: entry?.type ?? "",
+				conjugationType: getForm(formId)?.label ?? formId,
+				polite: tri(polite, "polite", "plain"),
+				affirmative: tri(affirmative, "affirmative", "negative"),
+				correct: record.correct ?? 0,
+				total: record.seen,
+				percentage: Math.round(((record.correct ?? 0) / record.seen) * 100),
+				// Mastery box (see modules/scheduler.js); undefined until answered in this version
+				box: record.box,
+				due: record.due,
+			});
 		}
 		return result;
 	}
 
+	/** Clears the session, all saved progress, and the old pre-progress statistics. */
 	resetAllData() {
-		this.session = { total: 0, correct: 0, breakdown: {} };
-		this.aggregates = {};
-		localStorage.removeItem(STATS_STORAGE_KEY);
+		this.session = { total: 0, correct: 0 };
+		this.progress?.reset();
+		try {
+			localStorage.removeItem(LEGACY_STATS_KEY);
+		} catch {
+			/* storage unavailable */
+		}
 	}
 }

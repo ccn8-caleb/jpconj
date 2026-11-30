@@ -19,6 +19,9 @@ import {
 	initJlptOptions,
 } from "./settingManagement.js";
 import { WORD_LEVEL_SETTING_KEYS } from "./modules/levels.js";
+import { ProgressStore, itemKey } from "./modules/progress.js";
+import { pickNext } from "./modules/scheduler.js";
+import { wordId } from "./modules/words.js";
 import { 
 	wordTypeToDisplayText
 } from "./modules/index.js"
@@ -90,11 +93,20 @@ function changeVerbBoxFontColor(color) {
 	}
 }
 
-function loadNewWord(wordList) {
-	let word = pickRandomWord(wordList);
+function showWord(word) {
 	updateCurrentWord(word);
 	changeVerbBoxFontColor("rgb(232, 232, 232)");
 	return word;
+}
+
+const SRS_STATUS_TEXT = Object.freeze({ new: "New", review: "Review", relearn: "Again", ahead: "Practice" });
+
+function updateSrsStatus(reason, counts) {
+	const status = document.getElementById("srs-status");
+	if (!status) return;
+	const due = counts.review + counts.relearn;
+	status.textContent = `${SRS_STATUS_TEXT[reason]}${due ? ` · ${due} due` : ""}`;
+	status.dataset.reason = reason;
 }
 
 function updateCurrentWord(word) {
@@ -110,161 +122,18 @@ function updateCurrentWord(word) {
 		conjugationInquiryFormatting(word.conjugation);
 }
 
+// One question: a dictionary entry in one conjugation form/variant
 class Word {
 	// conjugation is Conjugation class object
 	constructor(wordJSON, conjugation) {
 		this.wordJSON = wordJSON;
 		this.conjugation = conjugation;
-
-		// Probability is updated directly by external functions
-		this.probability = 0;
-		// wasRecentlyIncorrect is used when calculating probability
-		this.wasRecentlyIncorrect = false;
+		// Key of this question's progress record (see modules/progress.js)
+		this.key = itemKey(wordJSON, conjugation);
+		// Related words (e.g. する and 勉強する) share a group; the scheduler avoids asking the
+		// same form of two related words back to back
+		this.groupKey = wordJSON.group ? `${wordJSON.group}|${this.key.split("|").slice(1).join("|")}` : null;
 	}
-}
-
-class WordRecentlySeen {
-	constructor(word, wasCorrect) {
-		this.word = word;
-		this.wasCorrect = wasCorrect;
-	}
-}
-
-function findMinProb(currentWords) {
-	let min = 2;
-	for (let i = 0; i < currentWords.length; i++) {
-		min =
-			currentWords[i].probability < min && currentWords[i].probability != 0
-				? currentWords[i].probability
-				: min;
-	}
-	return min;
-}
-
-function findMaxProb(currentWords) {
-	let max = 0;
-	for (let i = 0; i < currentWords.length; i++) {
-		max =
-			currentWords[i].probability > max ? currentWords[i].probability : max;
-	}
-	return max;
-}
-
-function normalizeProbabilities(currentWords) {
-	let totalProbability = 0;
-	// get total of probabilities
-	for (let i = 0; i < currentWords.length; i++) {
-		totalProbability += currentWords[i].probability;
-	}
-
-	// normalize
-	for (let i = 0; i < currentWords.length; i++) {
-		currentWords[i].probability /= totalProbability;
-	}
-}
-
-function setAllProbabilitiesToValue(currentWords, value) {
-	for (let i = 0; i < currentWords.length; i++) {
-		currentWords[i].probability = value;
-	}
-}
-
-// Sets all of the probabilities to the same normalized value
-function equalizeProbabilities(currentWords) {
-	setAllProbabilitiesToValue(currentWords, 1);
-
-	// Now that all of the probabilities are equal,
-	// normalize them so together they all add up to 1.
-	normalizeProbabilities(currentWords);
-}
-
-function updateProbabilites(
-	currentWords,
-	wordsRecentlySeenQueue,
-	currentWord,
-	currentWordWasCorrect
-) {
-	const roundsToWait = 2;
-
-	// If the number of current verb + adjective conjugations is less than roundsToWait + 1,
-	// the pool of conjugations is too small for our wordsRecentlySeenQueue to work.
-	if (currentWords.length < roundsToWait + 1) {
-		// Set all probabilities except the current word to be equal to avoid getting the same question twice
-		setAllProbabilitiesToValue(currentWords, 1);
-		currentWord.probability = 0;
-		normalizeProbabilities(currentWords);
-		return;
-	}
-
-	// Lower probability of running into words in the same group
-	if (currentWord.wordJSON.group) {
-		const currentConjugation = currentWord.conjugation;
-		const group = currentWord.wordJSON.group;
-
-		currentWords
-			.filter((word) => {
-				const conjugation = word.conjugation;
-				// Only alter probabilities of the exact same conjugation for other words in the group
-				return (
-					word.wordJSON.group === group &&
-					word !== currentWord &&
-					conjugation.type === currentConjugation.type &&
-					conjugation.affirmative === currentConjugation.affirmative &&
-					conjugation.polite === currentConjugation.polite
-				);
-			})
-			.forEach((word) => {
-				// Have to be careful with lowering this too much, because it can affect findMinProb for other conjugations.
-				// Also, lowering it by a lot will make all of these words appear in a cluster after all the other words have been seen.
-				// Note that this is happening whether currentWordWasCorrect is true or false,
-				// so if someone got currentWord wrong many times it would tank the probabilities in this forEach over time.
-				word.probability /= 3;
-			});
-	}
-
-	// We wait "roundsToWait" rounds to set the probability of questions.
-	// This allows us to have a few rounds immediately after a question where it's guaranteed to not appear again,
-	// followed by the ability to set a high probability for the question to show up immediately after that waiting period (if the answer was incorrect).
-	if (wordsRecentlySeenQueue.length >= roundsToWait) {
-		let dequeuedWord = wordsRecentlySeenQueue.shift();
-		// Using findMinProb isn't a good solution because if you get one correct it's going to shrink the min prob a lot and affect future questions you get right or wrong.
-		// In the future there should probably be a static probability given to corrects, incorrects, and unseens, where that probability slowly grows the longer the word hasn't been seen.
-		let currentMinProb = findMinProb(currentWords);
-		const correctProbModifier = 0.5;
-		const incorrectProbModifier = 0.85;
-
-		let newProbability;
-
-		if (dequeuedWord.wasCorrect && !dequeuedWord.word.wasRecentlyIncorrect) {
-			newProbability = currentMinProb * correctProbModifier;
-		} else if (
-			dequeuedWord.wasCorrect &&
-			dequeuedWord.word.wasRecentlyIncorrect
-		) {
-			newProbability = currentMinProb * incorrectProbModifier;
-			dequeuedWord.word.wasRecentlyIncorrect = false;
-		} else if (!dequeuedWord.wasCorrect) {
-			// Set to an arbitrary high number to (nearly) guarantee this question is asked next.
-			newProbability = 10;
-		}
-
-		dequeuedWord.word.probability = newProbability;
-	}
-
-	// Keep track of misses so when the user finally gets it right,
-	// we can still give it a higher probability of appearing again than
-	// questions they got right on the first try.
-	if (!currentWordWasCorrect) {
-		currentWord.wasRecentlyIncorrect = true;
-	}
-
-	wordsRecentlySeenQueue.push(
-		new WordRecentlySeen(currentWord, currentWordWasCorrect)
-	);
-	// Make sure the user will not see the current question until at least "roundsToWait" number of rounds
-	currentWord.probability = 0;
-
-	normalizeProbabilities(currentWords);
 }
 
 // returns new object with all conjugations
@@ -280,23 +149,6 @@ function createWordList(JSONWords) {
 		}
 	}
 	return wordList;
-}
-
-function pickRandomWord(wordList) {
-	let random = Math.random();
-
-	try {
-		for (let i = 0; i < wordList.length; i++) {
-			if (random < wordList[i].probability) {
-				return wordList[i];
-			}
-			random -= wordList[i].probability;
-		}
-		throw "no random word chosen";
-	} catch (err) {
-		console.error(err);
-		return wordList[0];
-	}
 }
 
 function addToScore(amount = 1, maxScoreObjects, maxScoreIndex) {
@@ -480,7 +332,7 @@ class ConjugationApp {
 		}
 
 		if (this.state.loadWordOnReset) {
-			this.state.currentWord = loadNewWord(this.state.currentWordList);
+			this.loadNextWord();
 			this.state.loadWordOnReset = false;
 		}
 
@@ -581,24 +433,24 @@ class ConjugationApp {
 			showFurigana(this.state.settings.furigana, false);
 			showTranslation(this.state.settings.translation, false);
 
-			// update probabilities before next word is chosen so don't choose same word
+			// Check the answer against every accepted spelling
 			const inputWasCorrect =
 				this.state.currentWord.conjugation.validAnswers.some(
 					(e) => e == inputValue
 				);
+
+			// Reschedule this question and remember it so it isn't asked again straight away
+			const answered = this.state.currentWord;
+			this.progress.record(answered.key, inputWasCorrect);
+			this.state.recentKeys.push(answered.key);
+			if (this.state.recentKeys.length > 20) this.state.recentKeys.shift();
+			this.state.lastGroupKey = answered.groupKey;
 
 			eventBus.emit("answer:submitted", {
 				word: this.state.currentWord,
 				userInput: inputValue,
 				isCorrect: inputWasCorrect,
 			});
-
-			updateProbabilites(
-				this.state.currentWordList,
-				this.state.wordsRecentlySeenQueue,
-				this.state.currentWord,
-				inputWasCorrect
-			);
 
 			if (inputWasCorrect) {
 				addToScore(1, this.state.maxScoreObjects, this.state.maxScoreIndex);
@@ -660,12 +512,9 @@ class ConjugationApp {
 
 			this.applySettingsUpdateWordList();
 
-			// Note that the wordsRecentlySeenQueue is not cleared.
-			// This is intentional, so if the new word list happens to include the words you recently missed,
-			// they still have the chance of appearing again in a couple of rounds to retry.
-			// If currentWordList doesn't contain those words in the queue, they won't be chosen anyways so the queue probability logic silenty fails.
+			// Progress isn't affected: missed questions that the new settings still allow come back as usual.
 		} else {
-			// If none of the conjugation settings were changed, don't reload the word list or reset the probabilities
+			// If none of the conjugation settings were changed, there's no need to rebuild the word list
 			applyNonConjugationSettings(this.state.settings);
 		}
 
@@ -755,9 +604,16 @@ class ConjugationApp {
 			this.state.maxScoreObjects[this.state.maxScoreIndex] ??= new MaxScoreObject(0);
 		}
 
+		// Learning progress persists across sessions (modules/progress.js); the stats plugin's
+		// older all-time counts are imported once.
+		this.progress = new ProgressStore(localStorage);
+		this.progress.migrateLegacyStats();
+		this.state.recentKeys = [];
+		this.state.lastGroupKey = null;
+		this.wordsById = new Map([...words.verbs, ...words.adjectives].map((entry) => [wordId(entry), entry]));
+
 		this.applySettingsUpdateWordList();
-		this.state.currentWord = loadNewWord(this.state.currentWordList);
-		this.state.wordsRecentlySeenQueue = [];
+		this.loadNextWord();
 
 		this.state.currentStreak0OnReset = false;
 		this.state.loadWordOnReset = false;
@@ -769,12 +625,22 @@ class ConjugationApp {
 	}
 
 	applySettingsUpdateWordList() {
-		const filteredWords = applyAllSettingsFilterWords(
+		this.state.currentWordList = applyAllSettingsFilterWords(
 			this.state.settings,
 			this.state.completeWordList
 		);
-		equalizeProbabilities(filteredWords);
-		this.state.currentWordList = filteredWords;
+	}
+
+	// Asks the scheduler for the next question among those the settings allow, and shows it
+	loadNextWord() {
+		const { item, reason, counts } = pickNext(this.state.currentWordList, (key) => this.progress.get(key), {
+			now: Date.now(),
+			recent: this.state.recentKeys,
+			lastGroupKey: this.state.lastGroupKey,
+		});
+		this.state.currentWord = showWord(item);
+		updateSrsStatus(reason, counts);
+		eventBus.emit("question:shown", { word: item, reason, counts });
 	}
 }
 

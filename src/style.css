@@ -604,3 +604,16 @@ On larger screens, we allow verb-type and status-container to always take up scr
 	text-align: right;
 	margin: 0.3rem 0;
 }
+
+/* Why this question was chosen (New / Review / Again / Practice), between the streak counters */
+#srs-status {
+	margin: 0.2rem 0 0;
+	font-size: 0.6rem;
+	letter-spacing: 0.02em;
+	color: #8a8a8a;
+	text-align: center;
+}
+
+#srs-status[data-reason="relearn"] {
+	color: #e0a040;
+}
