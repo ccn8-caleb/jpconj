@@ -625,7 +625,7 @@ class ConjugationApp {
 
 		toggleDisplayNone(document.getElementById("main-view"), true);
 		toggleDisplayNone(document.getElementById("options-view"), false);
-		toggleDisplayNone(document.getElementById("donation-section"), false);
+		toggleDisplayNone(document.getElementById("credits-section"), false);
 	}
 
 	backButtonClicked(e) {
@@ -674,7 +674,7 @@ class ConjugationApp {
 
 		toggleDisplayNone(document.getElementById("main-view"), false);
 		toggleDisplayNone(document.getElementById("options-view"), true);
-		toggleDisplayNone(document.getElementById("donation-section"), true);
+		toggleDisplayNone(document.getElementById("credits-section"), true);
 
 		this.loadMainView();
 	}
