@@ -37,6 +37,9 @@ class MemoryBackend {
 	async clear() {
 		this.records = [];
 	}
+	async replaceAll(records) {
+		this.records = [...records];
+	}
 }
 
 const promisify = (request) =>
@@ -86,6 +89,17 @@ class IndexedDbBackend {
 	}
 	clear() {
 		return promisify(this.store("readwrite").clear());
+	}
+	/** Replaces every record in one transaction (restores and sync). */
+	replaceAll(records) {
+		return new Promise((resolve, reject) => {
+			const tx = this.db.transaction(STORE, "readwrite");
+			const store = tx.objectStore(STORE);
+			store.clear();
+			for (const r of records) store.add(r);
+			tx.oncomplete = () => resolve();
+			tx.onerror = () => reject(tx.error);
+		});
 	}
 }
 
@@ -151,5 +165,10 @@ export class AttemptLog {
 
 	clear() {
 		return this.backend.clear();
+	}
+
+	/** Replaces the whole history (oldest first), keeping at most `max`. */
+	replaceAll(records) {
+		return this.backend.replaceAll(records.slice(-this.max));
 	}
 }

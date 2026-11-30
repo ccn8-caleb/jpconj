@@ -3,6 +3,7 @@
 // them (plain SVG and HTML, sized to the page, redrawn on resize and language change).
 import { t, getLang, onLangChange } from "./modules/i18n.js";
 import { toggleDisplayNone } from "./modules/utils.js";
+import { isModalOpen } from "./modal.js";
 import { FORMS, getForm, formLabel } from "./modules/forms.js";
 import { variantName } from "./modules/diagnosisText.js";
 import { parseItemKey, LEGACY_STATS_KEY } from "./modules/progress.js";
@@ -246,7 +247,7 @@ export class StatsPage {
 		}
 		document.getElementById("stats-back-button").addEventListener("click", () => this.hide());
 		document.addEventListener("keydown", (e) => {
-			if (e.key === "Escape" && this.open && !document.getElementById("review-modal")) this.hide();
+			if (e.key === "Escape" && this.open && !isModalOpen()) this.hide();
 		});
 		this.body.addEventListener("click", (e) => this.onClick(e));
 		this.body.addEventListener("pointerover", (e) => this.showTip(e));

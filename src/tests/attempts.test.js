@@ -49,3 +49,12 @@ describe("AttemptLog", () => {
 		assert.equal(await log.count(), 1);
 	});
 });
+
+describe("AttemptLog.replaceAll", () => {
+	test("replaces the history, keeping the newest within the cap", async () => {
+		const log = AttemptLog.inMemory({ max: 2 });
+		await log.add({ key: "old", answer: "x", correct: true, at: 0 });
+		await log.replaceAll([1, 2, 3].map((at) => ({ at, key: "k", answer: String(at), correct: true })));
+		assert.deepEqual((await log.all()).map((r) => r.at), [2, 3]);
+	});
+});

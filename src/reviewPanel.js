@@ -6,56 +6,13 @@ import { toggleDisplayNone } from "./modules/utils.js";
 import { spotLabel } from "./modules/reviewText.js";
 import { getForm, formLabel } from "./modules/forms.js";
 import { variantName } from "./modules/diagnosisText.js";
+import { showModal, closeModal, escapeHtml } from "./modal.js";
+export { isModalOpen } from "./modal.js";
 
-const escapeHtml = (text) =>
-	String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const label = (spotId) => {
 	const { ja, en } = spotLabel(spotId);
 	return t(ja, en);
 };
-
-// --------------------------------------------------------------------------- modal
-
-let openModal = null; // { render, onClose }
-
-export const isModalOpen = () => openModal !== null;
-
-function closeModal() {
-	const backdrop = document.getElementById("review-modal");
-	if (backdrop) backdrop.remove();
-	const { onClose } = openModal ?? {};
-	openModal = null;
-	onClose?.();
-}
-
-/** Shows a modal whose content `render()` returns (HTML); `bind(root)` wires its buttons. */
-function showModal({ render, bind, onClose }) {
-	document.getElementById("review-modal")?.remove();
-	const backdrop = document.createElement("div");
-	backdrop.id = "review-modal";
-	backdrop.className = "k-modal-backdrop";
-	backdrop.innerHTML = `<div class="k-modal" role="dialog" aria-modal="true" aria-labelledby="review-modal-title"></div>`;
-	document.body.appendChild(backdrop);
-	const draw = () => {
-		const box = backdrop.querySelector(".k-modal");
-		box.innerHTML = render();
-		box.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", closeModal));
-		bind?.(box);
-		box.querySelector("[data-autofocus]")?.focus();
-	};
-	openModal = { render: draw, onClose };
-	backdrop.addEventListener("click", (e) => {
-		if (e.target === backdrop) closeModal();
-	});
-	backdrop.addEventListener("keydown", (e) => {
-		if (e.key === "Escape") closeModal();
-		// Enter belongs to the focused button, not the drill behind the modal
-		if (e.key === "Enter") e.stopPropagation();
-	});
-	draw();
-}
-
-onLangChange(() => openModal?.render());
 
 // --------------------------------------------------------------------------- dock button
 
@@ -112,7 +69,7 @@ export function showReviewPanel({ mistakes, leeches, spots, onStartMistakes, onS
 			.join("");
 		const empty = !mistakes && !spots.length;
 		return `
-			<h2 id="review-modal-title">${t("🎯 間違いの復習", "🎯 Review my mistakes")}</h2>
+			<h2 id="app-modal-title">${t("🎯 間違いの復習", "🎯 Review my mistakes")}</h2>
 			${
 				empty
 					? `<p class="review-empty">${t(
@@ -140,14 +97,12 @@ export function showReviewPanel({ mistakes, leeches, spots, onStartMistakes, onS
 		onClose,
 		bind(box) {
 			box.querySelector("#review-start-mistakes")?.addEventListener("click", () => {
-				openModal.onClose = null;
-				closeModal();
+				closeModal({ silent: true });
 				onStartMistakes();
 			});
 			box.querySelectorAll("[data-spot]").forEach((b) =>
 				b.addEventListener("click", () => {
-					openModal.onClose = null;
-					closeModal();
+					closeModal({ silent: true });
 					onStartSpot(b.dataset.spot);
 				})
 			);
@@ -195,7 +150,7 @@ export function showSessionSummary(session, { onAgain, onClose }) {
 			})
 			.join("");
 		return `
-			<h2 id="review-modal-title">${t("セッション終了", "Session complete")}</h2>
+			<h2 id="app-modal-title">${t("セッション終了", "Session complete")}</h2>
 			<p class="review-row-sub">${escapeHtml(sessionTitle(session))}</p>
 			<p class="session-score">${t(
 				`1回目で正解：${summary.firstTry} / ${summary.asked}`,
@@ -216,8 +171,7 @@ export function showSessionSummary(session, { onAgain, onClose }) {
 		onClose,
 		bind(box) {
 			box.querySelector("#session-again")?.addEventListener("click", () => {
-				openModal.onClose = null;
-				closeModal();
+				closeModal({ silent: true });
 				onAgain(summary.stillMissed);
 			});
 		},

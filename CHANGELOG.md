@@ -9,6 +9,32 @@ the version under the app's options and in `<meta name="app-version">`.
 number only moves for a milestone called out on purpose: 1.0.0 when phase 5 (mistake review,
 stats page, sync) ships.
 
+## [0.9.4] — 2026-11-30 — Your data
+
+### Added
+- **Data panel.** A Data button in the header gathers everything about keeping and moving
+  your progress and answer history:
+  - **Backup:** download everything as a `.json` file, and restore it later.
+  - **Transfer link:** copy a link that carries your data to another device, with no server
+    involved; the data travels in the link itself. Very long histories are trimmed to the most
+    recent answers that fit. Your progress always goes in full.
+  - **Share backup file:** send a backup through the system share sheet, where the browser
+    supports it.
+  - **Google Drive sync (optional):** keep your data in your own Google Drive, in a hidden
+    folder only Katachi can see, and in step across devices. It syncs a little after you
+    answer and when you come back to the tab. If Google's sign-in expires (after about an
+    hour), a dot on the Data button asks you to press "Sync now".
+- **Restoring merges or replaces.** "Merge" combines a backup with this device's data,
+  keeping the more recent record for each question. "Replace" makes this device match the
+  backup, settings included.
+- **Sync never asks which copy wins.** Answer histories are combined, each question keeps its
+  most recent review, and best streaks keep the higher score. Deleting everything on one
+  device deletes it everywhere, and restoring a backup afterwards brings it back.
+- Each device keeps its own drill settings, language and theme.
+
+### Changed
+- Escape now closes any dialog, wherever the focus is.
+
 ## [0.9.3] — 2026-11-30 — Stats page
 
 ### Added

@@ -100,6 +100,21 @@ A `DrillSession` runs up to 20 questions. A missed question is requeued two plac
 - a 14-day forecast of reviews coming due;
 - every question's record, with CSV export and a button that deletes all progress and history.
 
+**Your data** (the header's Data button; `src/dataPanel.js`). `src/modules/backup.js` defines one JSON snapshot: progress, compact answer history, best streaks, settings and a reset point. The panel uses it for:
+- **Backup files**, restored by merging or replacing.
+- **Transfer links:** gzip and base64url in `#import=…`. A fragment never reaches the server.
+- **Optional Google Drive sync** (`src/modules/sync/`). It keeps `katachi.json` in the hidden `appDataFolder`, using the `drive.appdata` scope and Google Identity Services tokens, with no backend.
+
+Merging needs no conflict dialogs:
+- each question keeps its most recent review;
+- histories are combined;
+- best streaks keep the higher score;
+- data older than the reset point is dropped.
+
+Of two reset points, the one decided last wins. "Delete all" decides one, and so does restoring a backup, which is what lets a backup undo an accidental delete.
+
+Sync is hidden until `GOOGLE_CLIENT_ID` is set in `src/modules/sync/config.js`. Its comment says how to create one; its Authorized JavaScript origins must include the site's origin.
+
 Plugins can listen for `question:shown` (`{ word, reason, counts }`; during a session `reason` is `"session"` and `counts` is null) and `answer:submitted` on the event bus.
 
 ## Words

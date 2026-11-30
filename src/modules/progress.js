@@ -92,7 +92,13 @@ export class ProgressStore {
 		return Object.entries(this.items);
 	}
 
-	/** Forgets all progress (the stats plugin's "Reset All Stats"). */
+	/** Replaces every record (restores and sync). */
+	replace(items) {
+		this.items = { ...items };
+		this.save();
+	}
+
+	/** Forgets all progress (the stats page's "Delete all progress and history"). */
 	reset() {
 		this.items = {};
 		this.save();

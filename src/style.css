@@ -1515,3 +1515,74 @@ rect.heat:hover {
 	color: var(--danger);
 	border-color: color-mix(in srgb, var(--danger) 45%, transparent);
 }
+
+/* ================= DATA PANEL (backup, transfer, sync) ================= */
+#data-button {
+	position: relative;
+}
+
+/* Sync needs attention (sign-in expired, or an error) */
+#data-button.needs-attention::after {
+	content: "";
+	position: absolute;
+	top: 4px;
+	right: 4px;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--accent-amber);
+	box-shadow: 0 0 0 2px var(--bg-surface);
+}
+
+.data-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 8px;
+}
+
+.data-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	margin-top: 6px;
+}
+
+.data-row .review-row-sub {
+	flex: 1 1 220px;
+}
+
+.data-notice,
+.sync-status {
+	margin: 0 0 10px;
+	padding: 8px 12px;
+	border-radius: 10px;
+	font-size: 13.5px;
+	line-height: 1.45;
+	border: 1px solid var(--border-color);
+	background: var(--bg-elevated);
+}
+
+.sync-status {
+	margin: 8px 0 0;
+}
+
+.data-notice.ok,
+.sync-status.ok {
+	background: color-mix(in srgb, var(--success) 12%, transparent);
+	border-color: color-mix(in srgb, var(--success) 40%, transparent);
+}
+
+.data-notice.warn,
+.sync-status.warn {
+	background: color-mix(in srgb, var(--accent-amber) 14%, transparent);
+	border-color: color-mix(in srgb, var(--accent-amber) 40%, transparent);
+}
+
+.data-notice.error,
+.sync-status.error {
+	background: color-mix(in srgb, var(--danger) 12%, transparent);
+	border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+}

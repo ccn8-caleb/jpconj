@@ -53,6 +53,22 @@ import {
 	updateSessionBanner,
 } from "./reviewPanel.js";
 import { StatsPage, clearLegacyStats } from "./statsPage.js";
+import { DataPanel } from "./dataPanel.js";
+import { mergeData, mergeProgress, mergeAttempts, mergeMaxScores, latestReset } from "./modules/backup.js";
+import { APP_VERSION } from "./modules/version.js";
+
+// The reset point: data older than resetAt was deleted ("Delete all progress and history") and
+// never syncs back in, unless a later decision (restoring a backup) moves it. See modules/backup.js.
+const RESET_KEY = "jconj_reset";
+function readReset() {
+	try {
+		const r = JSON.parse(localStorage.getItem(RESET_KEY) ?? "null");
+		return { resetAt: Number(r?.resetAt) || 0, resetDecidedAt: Number(r?.resetDecidedAt) || 0 };
+	} catch {
+		return { resetAt: 0, resetDecidedAt: 0 };
+	}
+}
+const writeReset = ({ resetAt, resetDecidedAt }) => localStorage.setItem(RESET_KEY, JSON.stringify({ resetAt, resetDecidedAt }));
 
 const isTouch = "ontouchstart" in window || navigator.msMaxTouchPoints > 0;
 function updatePressAnyKeyText() {
@@ -352,6 +368,14 @@ class ConjugationApp {
 		initJlptOptions(words);
 		initReviewButton(() => this.openReview());
 		this.initStatsPage();
+		this.dataPanel = new DataPanel({
+			appVersion: APP_VERSION,
+			getLocal: () => this.getLocalData(),
+			applyData: (data, opts) => this.applyData(data, opts),
+			importData: (data, mode) => this.importData(data, mode),
+			onClose: () => this.refocusInput(),
+		});
+		this.dataPanel.start();
 		initSessionBanner(() => this.endSession());
 		onLangChange(() => this.onLanguageChanged());
 		// The "no questions" message only applies to the settings it was shown for
@@ -534,6 +558,8 @@ class ConjugationApp {
 					ms: performance.now() - (this.state.shownAt ?? performance.now()),
 				})
 				.catch((err) => console.error("Couldn't save the attempt", err));
+
+			this.dataPanel?.answered();
 
 			eventBus.emit("answer:submitted", {
 				word: this.state.currentWord,
@@ -733,6 +759,51 @@ class ConjugationApp {
 		);
 	}
 
+	// ------------------------------------------------------------------ data: backup and sync
+
+	/** This device's data, in the shape modules/backup.js reads and merges. */
+	async getLocalData() {
+		return {
+			progress: Object.fromEntries(this.progress.entries()),
+			attempts: await this.attempts.all(),
+			maxScores: this.state.maxScoreObjects,
+			settings: this.state.settings,
+			...readReset(),
+		};
+	}
+
+	/**
+	 * Writes data to this device. Unless `replace`, it's merged with what's here now, so answers
+	 * given while a sync was downloading aren't lost. `settings` also applies the drill settings.
+	 */
+	async applyData(data, { replace = false, settings = false } = {}) {
+		const reset = replace ? { resetAt: data.resetAt ?? 0, resetDecidedAt: data.resetDecidedAt ?? 0 } : latestReset(readReset(), data);
+		const { resetAt } = reset;
+		if (replace) {
+			this.progress.replace(data.progress);
+			await this.attempts.replaceAll(data.attempts);
+			this.state.maxScoreObjects = mergeMaxScores({}, data.maxScores);
+		} else {
+			this.progress.replace(mergeProgress(Object.fromEntries(this.progress.entries()), data.progress, { resetAt }));
+			await this.attempts.replaceAll(mergeAttempts(await this.attempts.all(), data.attempts, { resetAt }));
+			this.state.maxScoreObjects = mergeMaxScores(this.state.maxScoreObjects, data.maxScores);
+		}
+		this.state.maxScoreObjects[this.state.maxScoreIndex] ??= new MaxScoreObject(0);
+		localStorage.setItem("maxScoreObjectsV2", JSON.stringify(this.state.maxScoreObjects));
+		document.getElementById("max-streak-text").textContent = this.state.maxScoreObjects[this.state.maxScoreIndex].score;
+		writeReset(reset);
+		if (settings && data.settings) localStorage.setItem("settings", JSON.stringify({ ...getDefaultAdditiveSettings(), ...data.settings }));
+		if (this.statsPage?.open) this.statsPage.refresh();
+	}
+
+	/** A backup file or transfer link: "merge" with this device, or "replace" it. */
+	async importData(data, mode) {
+		// Restoring is a new decision: the backup's own reset point wins over any later "delete all"
+		const decided = { ...data, resetDecidedAt: Date.now() };
+		if (mode === "replace") return this.applyData(decided, { replace: true, settings: true });
+		return this.applyData(mergeData(await this.getLocalData(), decided));
+	}
+
 	// ------------------------------------------------------------------ stats page
 
 	initStatsPage() {
@@ -749,6 +820,9 @@ class ConjugationApp {
 				this.progress.reset();
 				clearLegacyStats();
 				await this.attempts.clear();
+				const now = Date.now();
+				writeReset({ resetAt: now, resetDecidedAt: now });
+				this.dataPanel.sync?.sync();
 			},
 			onClose: () => this.closeStatsPage(),
 		});
@@ -894,6 +968,6 @@ initApp();
 
 // Keeping the top container hidden at the beginning prevents 1 frame of malformed UI being shown
 toggleDisplayNone(document.getElementById("toppest-container"), false);
-if (!isTouch) {
+if (!isTouch && !isModalOpen()) {
 	document.getElementById("main-text-input").focus();
 }
