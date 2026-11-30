@@ -23,6 +23,9 @@ import { ProgressStore, itemKey } from "./modules/progress.js";
 import { pickNext } from "./modules/scheduler.js";
 import { initThemeToggle } from "./modules/theme.js";
 import { APP_NAME, versionLabel } from "./modules/version.js";
+import { diagnose } from "./modules/diagnosis.js";
+import { describeDiagnosis } from "./modules/diagnosisText.js";
+import { AttemptLog } from "./modules/attempts.js";
 import { wordId } from "./modules/words.js";
 import { 
 	wordTypeToDisplayText
@@ -217,6 +220,14 @@ function typeToWordBoxColor(type) {
 	}
 }
 
+// The one-line explanation of a wrong answer, under the result banner
+function updateDiagnosisHint(diagnosis, entry) {
+	const hint = document.getElementById("diagnosis-hint");
+	const text = describeDiagnosis(diagnosis, entry);
+	hint.textContent = text ?? "";
+	toggleDisplayNone(hint, !text);
+}
+
 function updateStatusBoxes(word, entryText) {
 	let statusBox = document.getElementById("status-box");
 	toggleDisplayNone(statusBox, false);
@@ -344,6 +355,7 @@ class ConjugationApp {
 
 		toggleDisplayNone(document.getElementById("press-any-key-text"), true);
 		toggleDisplayNone(document.getElementById("status-box"), true);
+		toggleDisplayNone(document.getElementById("diagnosis-hint"), true);
 
 		if (this.state.currentStreak0OnReset) {
 			document.getElementById("current-streak-text").textContent = "0";
@@ -387,6 +399,7 @@ class ConjugationApp {
 			document.getElementById("conjugation-inquiry-text").innerHTML = conjugationInquiryFormatting(word.conjugation);
 			if (this.state.activeScreen === SCREENS.results) {
 				updateStatusBoxes(word, this.state.lastEntry ?? "");
+				updateDiagnosisHint(this.state.lastDiagnosis, word.wordJSON);
 			}
 		}
 		if (this.state.lastPick) updateSrsStatus(this.state.lastPick.reason, this.state.lastPick.counts);
@@ -468,11 +481,16 @@ class ConjugationApp {
 			showFurigana(this.state.settings.furigana, false);
 			showTranslation(this.state.settings.translation, false);
 
-			// Check the answer against every accepted spelling
+			// Check the answer against every accepted spelling, and work out why a wrong one is wrong
 			const inputWasCorrect =
 				this.state.currentWord.conjugation.validAnswers.some(
 					(e) => e == inputValue
 				);
+			const diagnosis = inputWasCorrect
+				? { correct: true }
+				: diagnose(this.state.currentWord.wordJSON, this.state.currentWord.conjugation, inputValue);
+			this.state.lastDiagnosis = diagnosis;
+			updateDiagnosisHint(diagnosis, this.state.currentWord.wordJSON);
 
 			// Reschedule this question and remember it so it isn't asked again straight away
 			const answered = this.state.currentWord;
@@ -481,10 +499,22 @@ class ConjugationApp {
 			if (this.state.recentKeys.length > 20) this.state.recentKeys.shift();
 			this.state.lastGroupKey = answered.groupKey;
 
+			// The full history behind the progress record (modules/attempts.js)
+			this.attempts
+				.add({
+					key: answered.key,
+					answer: inputValue,
+					correct: inputWasCorrect,
+					diagnosis,
+					ms: performance.now() - (this.state.shownAt ?? performance.now()),
+				})
+				.catch((err) => console.error("Couldn't save the attempt", err));
+
 			eventBus.emit("answer:submitted", {
 				word: this.state.currentWord,
 				userInput: inputValue,
 				isCorrect: inputWasCorrect,
+				diagnosis,
 			});
 
 			if (inputWasCorrect) {
@@ -642,6 +672,14 @@ class ConjugationApp {
 		// Learning progress persists across sessions (modules/progress.js); the stats plugin's
 		// older all-time counts are imported once.
 		this.progress = new ProgressStore(localStorage);
+
+		// Every answer is logged to IndexedDB. Opening it is asynchronous, so answers given before
+		// it's ready are kept in memory and carried over.
+		this.attempts = AttemptLog.inMemory();
+		AttemptLog.open({ session: this.attempts.session }).then(async (log) => {
+			for (const record of await this.attempts.all()) await log.backend.add(record);
+			this.attempts = log;
+		});
 		this.progress.migrateLegacyStats();
 		this.state.recentKeys = [];
 		this.state.lastGroupKey = null;
@@ -674,6 +712,7 @@ class ConjugationApp {
 			lastGroupKey: this.state.lastGroupKey,
 		});
 		this.state.currentWord = showWord(item);
+		this.state.shownAt = performance.now();
 		this.state.lastPick = { reason, counts };
 		updateSrsStatus(reason, counts);
 		eventBus.emit("question:shown", { word: item, reason, counts });

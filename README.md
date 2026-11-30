@@ -80,6 +80,8 @@ Every question (a word in one form, e.g. 食べる, past, negative, polite) has 
 - **What you see.** The label between the streak counters says why a question was chosen (New, Review, Again or Practice) and how many are due. The Stats window shows each question's accuracy, mastery box and next review.
 - **Older data.** All-time counts from older versions of the stats plugin are imported once.
 
+Wrong answers are diagnosed by `src/modules/diagnosis.js`, which conjugates the word every other plausible way (other politeness/polarity, other forms, the other verb class, other て/た sound changes and vowel rows, swapped い/な rules) and reports which one was typed; `src/modules/diagnosisText.js` turns that into a one-line hint. Every answer is logged to IndexedDB by `src/modules/attempts.js` (`{ at, key, answer, correct, kind, detail, ms, session }`, at most 100,000).
+
 Plugins can listen for `question:shown` (`{ word, reason, counts }`) and `answer:submitted` on the event bus.
 
 ## Words

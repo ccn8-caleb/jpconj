@@ -437,6 +437,19 @@ span.rt {
 	padding: 6px 16px;
 }
 
+/* Why a wrong answer was wrong (modules/diagnosis.js) */
+#diagnosis-hint {
+	max-width: 30rem;
+	margin: 10px auto 0;
+	padding: 8px 12px;
+	border-radius: 10px;
+	font-size: 14px;
+	line-height: 1.45;
+	color: var(--text-main);
+	background: color-mix(in srgb, var(--accent-amber) 14%, transparent);
+	border: 1px solid color-mix(in srgb, var(--accent-amber) 40%, transparent);
+}
+
 .sub-conjugation-indicator {
 	display: inline-block;
 	font-size: 0.8rem;

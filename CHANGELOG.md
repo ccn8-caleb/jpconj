@@ -9,6 +9,19 @@ the version under the app's options and in `<meta name="app-version">`.
 number only moves for a milestone called out on purpose: 1.0.0 when phase 5 (mistake review,
 stats page, sync) ships.
 
+## [0.9.1] — 2026-11-30 — Why was that wrong?
+
+### Added
+- **Mistake diagnosis.** A wrong answer now says what went wrong, in English or Japanese:
+  the dictionary form left unconjugated, the right form in the wrong politeness or polarity,
+  another form (passive for potential), the wrong verb class (帰ます: る-verb rules on an
+  う-verb), the wrong て/た sound change or the ます-stem (書って, 書きた), the wrong vowel
+  row (書きない), い/な adjective rules swapped (高いじゃない, きれくない), katakana, or a
+  one-key typo. The engine finds it by conjugating the word every other plausible way.
+- **Answer history.** Every answer is saved in the browser (IndexedDB): what was typed, the
+  diagnosis and the response time. It's the groundwork for "review my mistakes" and the
+  stats page. Plugins also receive the diagnosis with each answer.
+
 ## [0.9.0] — 2026-11-30 — Katachi
 
 The first release under the new name: **Katachi** in English, **カタチ** in Japanese. Katachi (形, "form") is a fork of
