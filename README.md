@@ -52,7 +52,7 @@ Words live in `src/data/dict/verbs.json` and `src/data/dict/adjectives.json`, on
 
 | Field | |
 | --- | --- |
-| `word` | Written form. Also the word's key for stats, so don't change it for an existing word. |
+| `word` | Written form. Also the word's key for stats (unless `id` is set), so don't change it for an existing word. |
 | `reading` | Hiragana reading |
 | `furigana` | `word` split into segments: `[kanji, reading]` or `[kana]` |
 | `type` | `godan`, `ichidan`, `irr_verb`, `i_adj`, `na_adj` or `irr_adj` |
@@ -61,6 +61,7 @@ Words live in `src/data/dict/verbs.json` and `src/data/dict/adjectives.json`, on
 | `altSpellings` | *(optional)* other accepted written forms, e.g. `上る` for `上がる` |
 | `excludeForms` | *(optional)* form ids the word doesn't have, e.g. `["potential"]` for `分かる` |
 | `tags`, `jmdict` | *(optional)* labels such as `common`, and the JMdict entry the word came from |
+| `id` | *(optional)* unique key for a homograph of an existing word, e.g. `開く(ひらく)` alongside `開く` (あく) |
 
 `src/tests/words.test.js` validates every entry.
 
