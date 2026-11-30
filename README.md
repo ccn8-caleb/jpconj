@@ -20,6 +20,17 @@ $ npm run build
 $ npm test
 ```
 
+## Deployment
+
+Pushing to `master` deploys the site to GitHub Pages via `.github/workflows/deploy.yml`. The workflow runs the tests, builds with Parcel and publishes `dist/`. Pull requests are tested and built but not deployed, and a redeploy can be started from the Actions tab ("Run workflow").
+
+One-time setup in the repository's **Settings → Pages**:
+
+1. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+2. For a custom domain, enter it under **Custom domain**, and add a DNS `CNAME` record pointing to `<username>.github.io`. With Actions deployments, GitHub ignores a `CNAME` file in the repository. If the DNS is on Cloudflare, keep the record **DNS only** (grey cloud) until GitHub has issued the HTTPS certificate, then tick **Enforce HTTPS**.
+
+There's also a `Dockerfile` for self-hosting.
+
 ## How conjugation works
 
 Conjugation is data-driven. The engine (`src/modules/conjEngine.js`) has no per-form logic of its own:
