@@ -115,7 +115,7 @@ export class StatsPlugin {
         ].join('');
         
 		link.setAttribute("href", url);
-		link.setAttribute("download", `jconj_stats_${timestamp}.csv`);
+		link.setAttribute("download", `katachi_stats_${timestamp}.csv`);
 		link.style.visibility = "hidden";
 
 		document.body.appendChild(link);

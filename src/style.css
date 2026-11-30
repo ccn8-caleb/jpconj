@@ -139,6 +139,26 @@ a {
 	text-overflow: ellipsis;
 }
 
+.brand-ja {
+	font-weight: 700;
+	color: var(--accent-primary);
+	margin-left: 2px;
+}
+
+.brand-tagline {
+	font-size: 12.5px;
+	color: var(--text-muted);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	padding-left: 6px;
+	border-left: 1px solid var(--border-color);
+}
+
+.app-version {
+	font-weight: 600;
+}
+
 .header-actions {
 	display: flex;
 	align-items: center;
@@ -817,7 +837,7 @@ hr {
 	}
 
 	.icon-btn-label,
-	.brand-long {
+	.brand-tagline {
 		display: none;
 	}
 

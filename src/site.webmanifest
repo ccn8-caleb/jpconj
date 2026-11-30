@@ -1,5 +1,7 @@
 {
-	"name": "Japanese Conjugation Practice",
+	"name": "Katachi 形 · Japanese conjugation practice",
+	"short_name": "Katachi",
+	"description": "Japanese verb and adjective conjugation drill",
 	"icons": [
 		{
 			"src": "./android-chrome-192x192.png",
@@ -12,8 +14,9 @@
 			"type": "image/png"
 		}
 	],
-	"start_url": "https://baileysnyder.com/jconj/",
-	"theme_color": "#22221f",
-	"background_color": "#22221f",
-	"display": "standalone"
+	"start_url": "./",
+	"scope": "./",
+	"display": "standalone",
+	"theme_color": "#0b1120",
+	"background_color": "#0b1120"
 }

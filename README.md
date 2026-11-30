@@ -1,8 +1,10 @@
-# Japanese Conjugation Practice
-A web app for practicing Japanese verb and adjective conjugations with basic spaced repition. 
+# Katachi（形）
 
-Original app - URL: http://baileysnyder.com/jconj/
-New app - https://jpconj.concatn8.com
+A drill for Japanese verb and adjective conjugations: type the form a question asks for (past, て-form, volitional, passive, causative, potential and more), with spaced repetition, JLPT levels and 1,700+ words.
+
+**Live:** https://jpconj.concatn8.com · **Changelog:** [CHANGELOG.md](CHANGELOG.md)
+
+Katachi is a fork of [Japanese Conjugation Practice](https://github.com/baileysnyder/japanese-conjugation) by Bailey Snyder ([original app](http://baileysnyder.com/jconj/)), and keeps its GPL-3.0 licence. Since the fork, the conjugation engine has been rewritten to be data-driven, the dictionary has grown from 116 to 1,735 words, and JLPT filters, persisted spaced repetition and a new design have been added.
 
 ## Build Setup
 ```bash
@@ -23,6 +25,10 @@ $ npm test
 ## Design
 
 The look follows [Kanji Nexus](https://kanjinexus.concatn8.com/), a sibling concatn8 app: the same colour tokens with light and dark themes, a header with icon buttons, and card surfaces. The theme follows the system setting until you pick one with the header button. Latin text uses a subset of [Inter](https://rsms.me/inter/) (SIL Open Font License, `src/fonts/inter-LICENSE.txt`); icons are from [Lucide](https://lucide.dev) (ISC).
+
+## Versioning
+
+The version lives in `src/modules/version.js` and `package.json` (they must match). Every release bumps the patch number and needs a `## [x.y.z]` entry in [CHANGELOG.md](CHANGELOG.md); the deploy workflow checks both and stamps the commit and date into the build. The version and build show under the app's options, and `curl -s https://jpconj.concatn8.com/ | grep app-version` shows what's live. 1.0.0 is reserved for when phase 5 (mistake review, stats page, sync) ships.
 
 ## Deployment
 

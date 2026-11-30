@@ -33,12 +33,34 @@ jobs:
           node-version: 22
           cache: npm
 
+      # Every version needs a changelog entry, and version.js and package.json must agree
+      - name: Check version and changelog
+        run: |
+          ver=$(sed -nE 's/^export const APP_VERSION = "([^"]+)";/\1/p' src/modules/version.js)
+          pkg=$(node -p "require('./package.json').version")
+          [ -n "$ver" ] || { echo "::error::APP_VERSION not found in src/modules/version.js"; exit 1; }
+          [ "$ver" = "$pkg" ] || { echo "::error::version.js has $ver but package.json has $pkg"; exit 1; }
+          grep -q "^## \[$ver\]" CHANGELOG.md || { echo "::error::CHANGELOG.md has no '## [$ver]' entry"; exit 1; }
+
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
       # Includes a test per dictionary word: every question must have valid answers
       - name: Test
         run: npm test
+
+      # Commit and date into version.js (shown under the options) and <meta name="app-version">,
+      # so `curl -s <site> | grep app-version` tells you what's live. Fails if a stamp didn't apply.
+      - name: Stamp build
+        run: |
+          ver=$(sed -nE 's/^export const APP_VERSION = "([^"]+)";/\1/p' src/modules/version.js)
+          sed -i -E \
+            -e "s/^export const BUILD = \"dev\";/export const BUILD = \"${GITHUB_SHA::12}\";/" \
+            -e "s/^export const BUILD_DATE = \"\";/export const BUILD_DATE = \"$(date -u +%F)\";/" \
+            src/modules/version.js
+          sed -i "s#<meta name=\"app-version\" content=\"dev\">#<meta name=\"app-version\" content=\"${ver}+${GITHUB_SHA::7}\">#" src/index.html
+          grep -q "BUILD = \"${GITHUB_SHA::12}\"" src/modules/version.js || { echo "::error::build stamp not applied to version.js"; exit 1; }
+          grep -q "content=\"${ver}+${GITHUB_SHA::7}\"" src/index.html || { echo "::error::app-version meta not stamped"; exit 1; }
 
       - name: Build
         run: npm run build

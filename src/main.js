@@ -22,6 +22,7 @@ import { WORD_LEVEL_SETTING_KEYS } from "./modules/levels.js";
 import { ProgressStore, itemKey } from "./modules/progress.js";
 import { pickNext } from "./modules/scheduler.js";
 import { initThemeToggle } from "./modules/theme.js";
+import { APP_NAME, versionLabel } from "./modules/version.js";
 import { wordId } from "./modules/words.js";
 import { 
 	wordTypeToDisplayText
@@ -248,6 +249,7 @@ export class MaxScoreObject {
 
 function initApp() {
 	initThemeToggle(document.getElementById("theme-toggle"));
+	document.getElementById("app-version-label").textContent = `${APP_NAME} ${versionLabel()}`;
 	initPlugins();
 	const app = new ConjugationApp(wordData);
 
