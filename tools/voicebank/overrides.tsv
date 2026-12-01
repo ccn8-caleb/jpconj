@@ -1,0 +1,4 @@
+# Reading/accent overrides for VOICEVOX, keyed by the exact text sent (answers.tsv "text").
+# aquestalk: katakana with ' after the accent nucleus (pitch drops after that mora), / between phrases.
+# Example: 書かれる	カカレ'ル
+text	aquestalk
