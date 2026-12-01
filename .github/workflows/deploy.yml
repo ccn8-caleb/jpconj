@@ -46,7 +46,9 @@ jobs:
 
       # src/c8 is a copied concatn8-modules release: change it there, never here
       - name: Shared modules are unedited
-        run: bash tools/check-copy.sh src/c8
+        run: |
+          bash tools/check-copy.sh src/c8
+          bash tools/check-copy.sh tests/c8
 
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
@@ -77,9 +79,50 @@ jobs:
         with:
           path: dist
 
+  # The concatn8 browser tests (tests/c8/browsers, a copied concatn8-modules release;
+  # settings in tests/browsers.json) on the built site: Chromium, Chrome, Edge,
+  # Firefox and WebKit, plus an Android and an iPhone size. The page opens without
+  # errors, a question can be answered, and the app installs. The table lands on the
+  # run's summary page.
+  browsers:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      # Chrome and Edge come with the runner image; Playwright brings its own
+      # Chromium, Firefox and WebKit.
+      - name: Install Playwright
+        run: |
+          npm install --prefix tests/c8/browsers --no-package-lock --no-audit --no-fund
+          tests/c8/browsers/node_modules/.bin/playwright install --with-deps chromium firefox webkit
+      - name: Browser tests
+        run: tests/c8/browsers/node_modules/.bin/playwright test -c tests/c8/browsers/playwright.config.mjs
+      - name: Results table
+        if: always()
+        run: node tests/c8/browsers/summary.mjs
+      - name: Keep failure screenshots
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-test-results
+          path: browser-test-results/
+          retention-days: 14
+
   deploy:
     if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
-    needs: build
+    needs: [build, browsers]
     runs-on: ubuntu-latest
     permissions:
       pages: write
