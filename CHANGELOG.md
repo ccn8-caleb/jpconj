@@ -9,6 +9,18 @@ the version under the app's options and in `<meta name="app-version">`.
 number only moves for a milestone called out on purpose: 1.0.0 when phase 5 (mistake review,
 stats page, sync) ships.
 
+## [0.9.6] — 2026-12-01 — Built with Vite
+
+Nothing changes in the app itself: it's now built with Vite instead of Parcel, the build
+tool the other concatn8 apps' shared modules are planned around.
+
+### Changed
+- **Build tool.** `npm run dev` and `npm run build` use Vite. The dev server is still on
+  http://localhost:1234, so the Google sign-in origin for local testing is unchanged.
+  `npm run preview` serves the production build.
+- **Static files** that the web manifest lists (icons, `favicon.ico`, the manifest itself
+  and the social preview image) moved to `src/public/`, so they keep their names.
+
 ## [0.9.5] — 2026-12-01 — Google Drive sync on
 
 ### Changed

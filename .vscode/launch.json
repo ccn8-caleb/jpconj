@@ -9,20 +9,14 @@
             "type": "chrome",
             "request": "launch",
             "url": "http://localhost:1234",
-            "webRoot": "${workspaceFolder}",
-            "sourceMapPathOverrides": {
-                "/__parcel_source_root/*": "${webRoot}/*"
-            },
+            "webRoot": "${workspaceFolder}/src",
         },
         {
             "name": "Launch Microsoft Edge against localhost",
             "type": "msedge",
             "request": "launch",
             "url": "http://localhost:1234",
-            "webRoot": "${workspaceFolder}",
-            "sourceMapPathOverrides": {
-                "/__parcel_source_root/*": "${webRoot}/*"
-            },
+            "webRoot": "${workspaceFolder}/src",
         }
     ]
 }
