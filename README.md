@@ -103,7 +103,7 @@ A `DrillSession` runs up to 20 questions. A missed question is requeued two plac
 **Your data** (the header's Data button; `src/dataPanel.js`). `src/modules/backup.js` defines one JSON snapshot: progress, compact answer history, best streaks, settings and a reset point. The panel uses it for:
 - **Backup files**, restored by merging or replacing.
 - **Transfer links:** gzip and base64url in `#import=…`. A fragment never reaches the server.
-- **Optional Google Drive sync** (`src/modules/sync/`). It keeps `katachi.json` in the hidden `appDataFolder`, using the `drive.appdata` scope and Google Identity Services tokens, with no backend.
+- **Optional Google Drive sync** (`src/modules/sync/`, with Google sign-in and the Drive calls from the shared `src/c8/drive/`). It keeps `katachi.json` in the hidden `appDataFolder`, using the `drive.appdata` scope and Google Identity Services tokens, with no backend.
 
 Merging needs no conflict dialogs:
 - each question keeps its most recent review;
@@ -113,7 +113,7 @@ Merging needs no conflict dialogs:
 
 Of two reset points, the one decided last wins. "Delete all" decides one, and so does restoring a backup, which is what lets a backup undo an accidental delete.
 
-Sync uses Katachi's OAuth client, set as `GOOGLE_CLIENT_ID` in `src/modules/sync/config.js`. Every origin the app is served from must be listed in the client's Authorized JavaScript origins, e.g. `http://localhost:1234` for local testing. An empty client ID hides sync.
+Sync uses Katachi's OAuth client, set as `drive.clientId` in `src/c8/config.js`. Every origin the app is served from must be listed in the client's Authorized JavaScript origins, e.g. `http://localhost:1234` for local testing. An empty client ID hides sync.
 
 Plugins can listen for `question:shown` (`{ word, reason, counts }`; during a session `reason` is `"session"` and `counts` is null) and `answer:submitted` on the event bus.
 

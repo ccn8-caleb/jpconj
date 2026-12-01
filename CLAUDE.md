@@ -20,8 +20,10 @@ session can't read that repository, say so before starting.
 - Translations: every string needs Japanese and English (`t("日本語", "English")` or
   `data-ja` / `data-en`); `src/tests/i18n.test.js` checks it. A form's English `label` is
   a stored key: never change it.
-- Theme: the font and design tokens come from a copied ccn8-caleb/concatn8-modules release
-  in `src/c8/theme/` (imported at the top of `src/style.css`). **Never edit it here**:
+- Theme and Drive sign-in: the font and design tokens (`src/c8/theme/`, imported at the top
+  of `src/style.css`) and Google sign-in and Drive file calls (`src/c8/drive/`) come from a
+  copied ccn8-caleb/concatn8-modules release, with Katachi's settings for them in
+  `src/c8/config.js`. **Never edit it here**:
   change the module there, release it, and copy it in with that repository's
   `tools/vendor.sh src/c8`; CI fails on an edited copy (`tools/check-copy.sh`). Katachi's
   colours in that theme are in `src/brand.css`; its header and components stay in

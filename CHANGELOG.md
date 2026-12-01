@@ -9,6 +9,19 @@ the version under the app's options and in `<meta name="app-version">`.
 number only moves for a milestone called out on purpose: 1.0.0 when phase 5 (mistake review,
 stats page, sync) ships.
 
+## [0.9.8] — 2026-12-01 — Shared Drive sign-in
+
+Nothing changes on screen, and Google Drive stays connected.
+
+### Changed
+
+- Google sign-in and the Drive file calls (`src/modules/sync/auth.js` and `drive.js`, first
+  copied from Kanji Nexus) now come from concatn8-modules 0.1.3's `drive` module, copied
+  into `src/c8/drive/`. Katachi's sync engine and merging (`src/modules/sync/driveSync.js`)
+  stay here.
+- The OAuth client ID moved from `src/modules/sync/config.js` to `src/c8/config.js`
+  (`drive.clientId`). The sign-in token keeps its key, `katachi_gdrive_token`.
+
 ## [0.9.7] — 2026-12-01 — Family theme
 
 Katachi now has its own accent colour, emerald green (`#047857`), taken from its icon:
