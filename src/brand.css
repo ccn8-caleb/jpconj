@@ -1,0 +1,10 @@
+/* Katachi's colours in the concatn8 family theme (c8/theme, see its tokens.css).
+   --brand is the accent; --brand-emblem is the app icon's gradient, drawn as a thin
+   stripe under the header. Everything else is shared with the other apps. */
+:root {
+	--brand: #047857;
+	--brand-emblem: linear-gradient(90deg, #10b981, #047857);
+}
+[data-theme="dark"] {
+	--brand: #059669;
+}

@@ -9,6 +9,21 @@ the version under the app's options and in `<meta name="app-version">`.
 number only moves for a milestone called out on purpose: 1.0.0 when phase 5 (mistake review,
 stats page, sync) ships.
 
+## [0.9.7] — 2026-12-01 — Family theme
+
+Katachi now has its own accent colour, emerald green (`#047857`), taken from its icon:
+buttons, links, focus rings and the selected options use it. A thin stripe in the icon's
+gradient runs under the header, and the page background has a faint green tint.
+Everything else stays the same, and matches the other concatn8 apps.
+
+### Changed
+
+- The font and design tokens come from the concatn8 family theme (concatn8-modules 0.1.1,
+  copied into `src/c8/theme/`) instead of Katachi's own copy. `src/brand.css` holds
+  Katachi's colours in it; Katachi's header and components stay its own.
+- CI fails if the copy in `src/c8/` is edited (`tools/check-copy.sh`).
+- The README and the sync config's example now name katachi.concatn8.com.
+
 ## [0.9.6] — 2026-12-01 — Built with Vite
 
 Nothing changes in the app itself: it's now built with Vite instead of Parcel, the build

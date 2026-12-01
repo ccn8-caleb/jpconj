@@ -1,60 +1,27 @@
-/* Japanese Conjugation Practice: theme and layout.
-   Design tokens, header and components follow Kanji Nexus, a sibling concatn8 app, so the apps
-   look like one family. Light and dark themes switch via [data-theme] on <html> (see modules/theme.js). */
+/* Katachi: theme and layout.
+   The font and design tokens come from the concatn8 family theme (c8/theme/tokens.css, a
+   copied concatn8-modules release: never edit it here), and brand.css sets Katachi's own
+   colours in it, so Katachi looks like a sibling of the other concatn8 apps. The header and
+   components below are Katachi's own, modelled on Kanji Nexus. Light and dark themes switch
+   via [data-theme] on <html> (see modules/theme.js). */
+@import "./c8/theme/tokens.css";
+@import "./brand.css";
 
-/* Latin letters, digits and punctuation come from Inter (bundled, OFL: fonts/inter-LICENSE.txt);
-   Japanese comes from the platform's best Japanese font. */
-@font-face {
-	font-family: "Nexus Latin";
-	src: url("./fonts/inter-latin.woff2") format("woff2");
-	font-weight: 100 900;
-	font-style: normal;
-	font-display: swap;
-	unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2010-2027, U+2030-203A,
-		U+2044, U+20AC, U+2122, U+2190-2193, U+2212, U+2215, U+2248, U+2260, U+2264-2265;
-}
-
+/* Katachi's additions to the shared tokens. */
 :root {
-	--bg-page: #f8fafc;
-	--bg-surface: #ffffff;
-	--bg-elevated: #f1f5f9;
-	--text-main: #0f172a;
-	--text-muted: #64748b;
-	--border-color: #e2e8f0;
-	--accent-primary: #2563eb;
-	--accent-secondary: #10b981;
+	/* Darker than the family amber, so amber text stays readable on white */
 	--accent-amber: #d97706;
-	--danger: #ef4444;
 	/* Result banners: solid colours that hold white text in both themes */
 	--success: #16a34a;
 	--danger-strong: #dc2626;
-	--shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
-	--shadow-md: 0 6px 18px rgba(15, 23, 42, 0.12);
-	--shadow-lg: 0 14px 34px rgba(15, 23, 42, 0.18);
-	--header-h: 54px;
-	--header-total: calc(var(--header-h) + env(safe-area-inset-top, 0px));
 	--radius-card: 18px;
-	--font: "Nexus Latin", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP",
-		"Yu Gothic UI", "Yu Gothic", Meiryo, system-ui, sans-serif;
 	color-scheme: light;
 }
 
 [data-theme="dark"] {
-	--bg-page: #0b1120;
-	--bg-surface: #0f172a;
-	--bg-elevated: #1e293b;
-	--text-main: #f8fafc;
-	--text-muted: #94a3b8;
-	--border-color: #334155;
-	--accent-primary: #3b82f6;
-	--accent-secondary: #10b981;
 	--accent-amber: #fbbf24;
-	--danger: #f87171;
 	--success: #15803d;
 	--danger-strong: #b91c1c;
-	--shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
-	--shadow-md: 0 6px 18px rgba(0, 0, 0, 0.45);
-	--shadow-lg: 0 14px 34px rgba(0, 0, 0, 0.6);
 	color-scheme: dark;
 }
 
@@ -105,7 +72,8 @@ a {
 	right: 0;
 	height: var(--header-total);
 	padding: env(safe-area-inset-top, 0px) 12px 0;
-	background: var(--bg-surface);
+	/* The app's emblem gradient as a thin stripe along the bottom edge (brand.css). */
+	background: var(--brand-emblem, none) bottom / 100% 2px no-repeat, var(--bg-surface);
 	border-bottom: 1px solid var(--border-color);
 	box-shadow: var(--shadow-sm);
 	display: flex;

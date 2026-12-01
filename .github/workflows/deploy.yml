@@ -44,6 +44,10 @@ jobs:
           [ "$ver" = "$pkg" ] || { echo "::error::version.js has $ver but package.json has $pkg"; exit 1; }
           grep -q "^## \[$ver\]" CHANGELOG.md || { echo "::error::CHANGELOG.md has no '## [$ver]' entry"; exit 1; }
 
+      # src/c8 is a copied concatn8-modules release: change it there, never here
+      - name: Shared modules are unedited
+        run: bash tools/check-copy.sh src/c8
+
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
