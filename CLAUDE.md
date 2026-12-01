@@ -26,5 +26,8 @@ session can't read that repository, say so before starting.
 - Files the web manifest lists live in `src/public/` and are copied as they are; anything
   imported from HTML, CSS or JS is bundled. Put a new icon or manifest asset in
   `src/public/`.
+- The app moved from jpconj.concatn8.com in 0.9.7. The old address runs this same build,
+  which carries each device's data to the new one (`src/modules/move.js`, README "Moving
+  address"). Don't remove a `MOVED` entry while its old address is still served.
 - Branches: feature → `development` (checks only) → `master` (deploys, via
   `.github/workflows/deploy.yml`).

@@ -2,7 +2,7 @@
 
 A drill for Japanese verb and adjective conjugations: type the form a question asks for (past, て-form, volitional, passive, causative, potential and more), with spaced repetition, JLPT levels and 1,700+ words.
 
-**Live:** https://jpconj.concatn8.com · **Changelog:** [CHANGELOG.md](CHANGELOG.md)
+**Live:** https://katachi.concatn8.com (formerly jpconj.concatn8.com) · **Changelog:** [CHANGELOG.md](CHANGELOG.md)
 
 Katachi is a fork of [Japanese Conjugation Practice](https://github.com/baileysnyder/japanese-conjugation) by Bailey Snyder ([original app](http://baileysnyder.com/jconj/)), and keeps its GPL-3.0 licence. Since the fork, the conjugation engine has been rewritten to be data-driven, the dictionary has grown from 116 to 1,735 words, and JLPT filters, persisted spaced repetition and a new design have been added.
 
@@ -43,6 +43,19 @@ One-time setup in the repository's **Settings → Pages**:
 2. For a custom domain, enter it under **Custom domain**, and add a DNS `CNAME` record pointing to `<username>.github.io`. With Actions deployments, GitHub ignores a `CNAME` file in the repository. If the DNS is on Cloudflare, keep the record **DNS only** (grey cloud) until GitHub has issued the HTTPS certificate, then tick **Enforce HTTPS**.
 
 There's also a `Dockerfile` for self-hosting.
+
+## Moving address
+
+Katachi moved from `jpconj.concatn8.com` to `katachi.concatn8.com` in 0.9.7. Browsers keep progress per address, so the old address can't simply redirect: the new address would start empty. Instead the old address keeps serving this same app, which notices it's at an old address (`src/modules/move.js`), packs the device's data into a transfer link and goes to the new address, where the usual "merge or replace" choice imports it. The data also stays at the old address. A device with no progress just goes to the new address.
+
+The order matters, so no one's data is stranded:
+
+1. Release 0.9.7 (or later) to `master`.
+2. Serve the same build at the old address from a second GitHub Pages site (the `ccn8-caleb/jpconj` repository builds this repository's `master`).
+3. Point this repository's Pages custom domain at `katachi.concatn8.com` (DNS: `CNAME katachi → <username>.github.io`), and the second site's at `jpconj.concatn8.com`.
+4. Add `https://katachi.concatn8.com` to the Google client's Authorized JavaScript origins (see `src/modules/sync/config.js`).
+
+Keep the old address served for as long as people may still open it, and its entry in `MOVED` with it.
 
 ## How conjugation works
 

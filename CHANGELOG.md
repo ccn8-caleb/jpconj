@@ -9,6 +9,18 @@ the version under the app's options and in `<meta name="app-version">`.
 number only moves for a milestone called out on purpose: 1.0.0 when phase 5 (mistake review,
 stats page, sync) ships.
 
+## [0.9.7] — 2026-12-01 — New address: katachi.concatn8.com
+
+Katachi now lives at https://katachi.concatn8.com, under its own name.
+
+### Changed
+- **New address.** Opening the old address, jpconj.concatn8.com, takes you to the new one and
+  brings your progress, answer history, streaks and settings with you, through the same
+  transfer link the Data panel makes. Choose "merge" when the new address asks. Your data also
+  stays at the old address, so nothing is lost if the move is interrupted.
+- **Google Drive sync** works at the new address too: sign in again there and your data syncs
+  as before.
+
 ## [0.9.6] — 2026-12-01 — Built with Vite
 
 Nothing changes in the app itself: it's now built with Vite instead of Parcel, the build
