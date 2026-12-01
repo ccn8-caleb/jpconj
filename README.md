@@ -113,7 +113,7 @@ Merging needs no conflict dialogs:
 
 Of two reset points, the one decided last wins. "Delete all" decides one, and so does restoring a backup, which is what lets a backup undo an accidental delete.
 
-Sync is hidden until `GOOGLE_CLIENT_ID` is set in `src/modules/sync/config.js`. Its comment says how to create one; its Authorized JavaScript origins must include the site's origin.
+Sync uses Katachi's OAuth client, set as `GOOGLE_CLIENT_ID` in `src/modules/sync/config.js`. Every origin the app is served from must be listed in the client's Authorized JavaScript origins, e.g. `http://localhost:1234` for local testing. An empty client ID hides sync.
 
 Plugins can listen for `question:shown` (`{ word, reason, counts }`; during a session `reason` is `"session"` and `counts` is null) and `answer:submitted` on the event bus.
 

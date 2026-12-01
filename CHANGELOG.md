@@ -9,6 +9,13 @@ the version under the app's options and in `<meta name="app-version">`.
 number only moves for a milestone called out on purpose: 1.0.0 when phase 5 (mistake review,
 stats page, sync) ships.
 
+## [0.9.5] — 2026-12-01 — Google Drive sync on
+
+### Changed
+- **Google Drive sync is available.** The Data panel now offers "Sync with Google Drive",
+  using Katachi's own Google sign-in. Your data goes to a hidden folder in your Drive that only
+  Katachi can see.
+
 ## [0.9.4] — 2026-11-30 — Your data
 
 ### Added
