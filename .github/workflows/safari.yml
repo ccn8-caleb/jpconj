@@ -1,0 +1,36 @@
+# Real Safari, once a week (Mondays, 03:00 UTC) and on demand: the browser tests'
+# safari.mjs (tests/c8/browsers) drives Safari on a macOS runner through safaridriver.
+# The deploy workflow's browser job covers WebKit, Safari's engine, on every push; this
+# catches what only the real browser does differently. The table lands on the run's
+# summary page.
+name: Safari
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  safari:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Build
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+      - name: Start safaridriver
+        run: |
+          sudo safaridriver --enable
+          safaridriver -p 4444 &
+          sleep 2
+      - name: Safari tests
+        run: node tests/c8/browsers/safari.mjs
