@@ -9,6 +9,10 @@ the version under the app's options and in `<meta name="app-version">`.
 number only moves for a milestone called out on purpose: 1.0.0 when phase 5 (mistake review,
 stats page, sync) ships.
 
+## [0.9.10] — 2026-12-01 — Browser tests once per change
+
+Nothing changes on screen. The browser tests now run once per change instead of on every pull request and push, which roughly halves their CI minutes: on every push to development, and on master only for code that hasn't already passed them on development, so every release is still tested before it deploys. Pull requests skip them. Takes concatn8-modules 0.1.7's copy of the tests.
+
 ## [0.9.9] — 2026-12-01 — Browser tests
 
 Nothing changes on screen. Every push and pull request now checks Katachi in Chromium, Chrome, Edge, Firefox and WebKit (the engine in Safari), at desktop size and as an Android phone and an iPhone, and a deploy only goes out when they pass. Real Safari runs once a week on macOS.
