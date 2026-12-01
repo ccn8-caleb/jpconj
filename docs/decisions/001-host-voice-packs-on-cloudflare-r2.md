@@ -123,17 +123,16 @@ of this draft.
   change.
 - **Worse:** the voices depend on a service outside GitHub; when it's down, learners
   hear the system voice instead. Answers added to the dictionaries have no clip until
-  the next generation and upload. The generation pipeline (VOICEVOX, Style-Bert-VITS2,
-  the scripts) lives outside this repository for now. Voice packs don't work offline.
+  the next generation and upload. The scripts are in `tools/voicebank/`, but the engines
+  they drive (VOICEVOX, Style-Bert-VITS2) and a GPU are set up by hand on the generating
+  machine. Voice packs don't work offline.
 - **Next:**
   1. Owner approves or changes this draft.
   2. Upload the generated packs, set the bucket's cache headers and CORS rule, and check
      a few clips through the public domain.
   3. Add clip playback with the fallbacks to the audio plugin, the voice setting with
      credits, tests, README and changelog, on `feature/voice-packs`.
-  4. Decide where the generation scripts live (this repository's `tools/`, or their own
-     repository), so a regeneration can be repeated by someone else.
-  5. Later, if wanted: cache played clips for offline use once Katachi has a service
+  4. Later, if wanted: cache played clips for offline use once Katachi has a service
      worker.
 
 ## Input
@@ -143,4 +142,5 @@ of this draft.
   fallback for any browser that can't use the voice packs (README to-do, PR #11).
 - Owner, 2026-12-02: chose object storage with a CDN for hosting, a voice selector with
   つむぎ as the default, and the credits next to the voice setting. Set up the R2 bucket
-  `concatn8-katachi-voicebank` and the domain `vox.katachi.concatn8.com`.
+  `concatn8-katachi-voicebank` and the domain `vox.katachi.concatn8.com`. Chose to keep
+  the generation scripts in this repository's `tools/` (now `tools/voicebank/`).
