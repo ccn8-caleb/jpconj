@@ -9,6 +9,21 @@ the version under the app's options and in `<meta name="app-version">`.
 number only moves for a milestone called out on purpose: 1.0.0 when phase 5 (mistake review,
 stats page, sync) ships.
 
+## [0.9.11] — 2026-12-02 — Recorded voices
+
+Answers are now read aloud by a recorded voice, the same on every device, instead of whatever voice the device has. Choose the voice under **Options → Voice**: 春日部つむぎ (the default), 小春音アミ, or your device's voice as before. When a recording can't be played (offline, or a browser that can't play Ogg Opus, which may include Safari), your device's voice reads the answer instead.
+
+### Added
+
+- **Voice packs:** a recording of every answer the drill can ask (35,221 per voice), made with
+  VOICEVOX (春日部つむぎ) and Style-Bert-VITS2 (小春音アミ) and served from
+  `vox.katachi.concatn8.com`. Each is about 2 KB and only loads when its answer is read.
+  Readings the text-to-speech engines get wrong are recorded from kana instead.
+- **Options → Voice:** the voice choice, with the credits the voices' licences ask for.
+- **`tools/voicebank/`:** the scripts that generate and upload the voice packs (README
+  "Voice packs"), and [decision 001](docs/decisions/001-host-voice-packs-on-cloudflare-r2.md)
+  on where they're hosted.
+
 ## [0.9.10] — 2026-12-01 — Browser tests once per change
 
 Nothing changes on screen. The browser tests now run once per change instead of on every pull request and push, which roughly halves their CI minutes: on every push to development, and on master only for code that hasn't already passed them on development, so every release is still tested before it deploys. Pull requests skip them. Takes concatn8-modules 0.1.7's copy of the tests.

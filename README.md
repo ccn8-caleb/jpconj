@@ -187,7 +187,12 @@ JLPT level data comes from [Jonathan Waller's JLPT resources](https://www.tanos.
 
 ## Voice packs
 
-Voice packs are pre-recorded clips of every answer, made with text-to-speech engines on a machine with a GPU: 春日部つむぎ ([VOICEVOX](https://voicevox.hiroshiba.jp/)) and 小春音アミ ([Style-Bert-VITS2](https://github.com/litagin02/Style-Bert-VITS2), ノーマル style). They're hosted outside this repository; see [decision 001](docs/decisions/001-host-voice-packs-on-cloudflare-r2.md). The app doesn't play them yet.
+Voice packs are pre-recorded clips of every answer, made with text-to-speech engines on a machine with a GPU: 春日部つむぎ ([VOICEVOX](https://voicevox.hiroshiba.jp/)) and 小春音アミ ([Style-Bert-VITS2](https://github.com/litagin02/Style-Bert-VITS2), ノーマル style). They're hosted outside this repository; see [decision 001](docs/decisions/001-host-voice-packs-on-cloudflare-r2.md).
+
+In the app, the audio plugin (`src/plugins/audioPlugin.js`, logic in `src/plugins/voicePack.js`) reads each answer with the voice chosen under **Options → Voice**: つむぎ by default, アミ, or the device's own voice (Web Speech). It works out the answer's clip id itself and loads `<base>/<voice>/<pack>/<clip id>.ogg`. When that can't work, it says why in the console (`[voice] system voice for …`) and the device's voice reads the answer instead: the browser can't play Ogg Opus (Safari may not), the device is offline, the clip is missing or fails, or it doesn't start within 1.5 s.
+
+- **Voices and pack numbers** are in `src/data/voices.json`, with the credit each voice's licence asks for (shown under the voice choice).
+- **The base URL** is `VITE_VOICE_BASE_URL` in `.env`, read at build time. Leave it empty to build without voice packs.
 
 The tools are in `tools/voicebank/`:
 

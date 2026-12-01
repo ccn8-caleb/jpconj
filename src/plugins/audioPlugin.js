@@ -1,14 +1,56 @@
 // src/plugins/audioPlugin.js
 import "./audioPlugin.css";
-import { t } from "../modules/i18n.js";
+import { t, applyStaticText } from "../modules/i18n.js";
+import { VoicePlayer, VOICES, SYSTEM_VOICE, validVoiceId, voiceBaseUrl } from "./voicePack.js";
 
 const AUDIO_PREF_KEY = "jconj_audio_enabled";
+const VOICE_PREF_KEY = "jconj_voice";
+
+function readPref(key) {
+	try {
+		return localStorage.getItem(key);
+	} catch {
+		return null;
+	}
+}
+
+function writePref(key, value) {
+	try {
+		localStorage.setItem(key, value);
+	} catch {
+		/* private browsing: the choice just isn't remembered */
+	}
+}
+
+function escapeHtml(text) {
+	return String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+}
 
 export class AudioPlugin {
 	constructor() {
 		this.name = "AudioPlugin";
-		this.isEnabled = localStorage.getItem(AUDIO_PREF_KEY) !== "false";
+		this.isEnabled = readPref(AUDIO_PREF_KEY) !== "false";
+		this.voiceId = validVoiceId(readPref(VOICE_PREF_KEY));
 		this.audioCtx = null;
+		this.canPlayOpus = null; // checked once, on first use
+		this.player = new VoicePlayer({
+			createAudio: (url) => {
+				const audio = new Audio();
+				audio.preload = "auto";
+				audio.src = url;
+				return audio;
+			},
+			speak: (text) => this.speakJapanese(text),
+			cancelSpeech: () => {
+				if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+			},
+			environment: () => ({
+				baseUrl: voiceBaseUrl(),
+				canPlayOpus: this.opusSupported(),
+				online: navigator.onLine !== false,
+				hasCrypto: !!globalThis.crypto?.subtle,
+			}),
+		});
 	}
 
 	install(eventBus) {
@@ -19,10 +61,11 @@ export class AudioPlugin {
 			// 1. Play sound effect chime
 			this.playSoundEffect(isCorrect);
 
-			// 2. Speak the target Japanese answer after a short delay
-			const primaryAnswer = word.conjugation.validAnswers[0];
-			if (primaryAnswer) {
-				this.speakJapanese(primaryAnswer);
+			// 2. Read the answer: the chosen voice pack's clip, or the system voice
+			if (word?.wordJSON && word?.conjugation) {
+				this.player.play(this.voiceId, word.wordJSON, word.conjugation).catch((err) => {
+					console.info("[voice] couldn't read the answer:", err);
+				});
 			}
 		});
 
@@ -32,10 +75,23 @@ export class AudioPlugin {
 			if (btn) this.updateButtonLabel(btn);
 		});
 
-		// Inject UI toggle into #plugin-dock
+		// Inject UI toggle into #plugin-dock, and the voice choice into the options
 		eventBus.on("app:init", () => {
 			this.injectToggleButton();
+			this.injectVoiceSettings();
 		});
+	}
+
+	/** Whether this browser can play Ogg Opus clips (Safari may not). */
+	opusSupported() {
+		if (this.canPlayOpus === null) {
+			try {
+				this.canPlayOpus = new Audio().canPlayType('audio/ogg; codecs="opus"') !== "";
+			} catch {
+				this.canPlayOpus = false;
+			}
+		}
+		return this.canPlayOpus;
 	}
 
 	/**
@@ -135,15 +191,57 @@ export class AudioPlugin {
 		btn.addEventListener("click", (e) => {
 			e.stopPropagation();
 			this.isEnabled = !this.isEnabled;
-			localStorage.setItem(AUDIO_PREF_KEY, this.isEnabled);
+			writePref(AUDIO_PREF_KEY, this.isEnabled);
 			this.updateButtonLabel(btn);
 
-			if (!this.isEnabled && "speechSynthesis" in window) {
-				window.speechSynthesis.cancel();
-			}
+			if (!this.isEnabled) this.player.stop();
 		});
 
 		dock.appendChild(btn);
+	}
+
+	/**
+	 * The voice choice in the options view, after the JLPT settings: the voice packs and the
+	 * system voice, with the credits their licences ask for. It's saved as soon as it changes,
+	 * separately from the drill settings.
+	 */
+	injectVoiceSettings() {
+		if (document.getElementById("voice-settings")) return;
+		const form = document.getElementById("options-form");
+		if (!form) return;
+
+		const options = [
+			...VOICES.map((v) => ({ value: v.id, ja: v.labelJa, en: v.labelEn })),
+			{ value: SYSTEM_VOICE, ja: "端末の音声", en: "Your device's voice" },
+		];
+		const section = document.createElement("div");
+		section.id = "voice-settings";
+		section.innerHTML = `
+			<hr>
+			<h3 data-ja="読み上げの声" data-en="Voice">Voice</h3>
+			<p class="options-note" data-ja="回答後に答えを読み上げる声。録音を再生できないとき（オフラインや、Ogg Opus に対応していないブラウザ）は端末の音声で読み上げます。" data-en="The voice that reads each answer aloud. When a recording can't be played (offline, or in a browser without Ogg Opus), your device's voice reads it instead.">The voice that reads each answer aloud.</p>
+			<div class="options-indent option-row">
+				<label for="voice-select"><span data-ja="声：" data-en="Voice:">Voice:</span></label>
+				<select id="voice-select">
+					${options.map((o) => `<option value="${escapeHtml(o.value)}" data-ja="${escapeHtml(o.ja)}" data-en="${escapeHtml(o.en)}">${escapeHtml(o.en)}</option>`).join("")}
+				</select>
+			</div>
+			<p class="options-note voice-credits">
+				${VOICES.map((v) => `<a href="${escapeHtml(v.creditUrl)}" target="_blank" rel="noopener">${escapeHtml(v.credit)}</a>`).join("<br>")}
+			</p>`;
+
+		const jlpt = document.getElementById("jlpt-settings");
+		if (jlpt) jlpt.after(section);
+		else form.appendChild(section);
+		applyStaticText(section);
+
+		const select = section.querySelector("#voice-select");
+		select.value = this.voiceId;
+		select.addEventListener("change", () => {
+			this.voiceId = validVoiceId(select.value);
+			writePref(VOICE_PREF_KEY, this.voiceId);
+			this.player.stop();
+		});
 	}
 
 	updateButtonLabel(btn) {

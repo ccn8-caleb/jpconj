@@ -1,0 +1,18 @@
+[
+  {
+    "id": "tsumugi",
+    "pack": 1,
+    "labelJa": "春日部つむぎ",
+    "labelEn": "Kasukabe Tsumugi",
+    "credit": "VOICEVOX:春日部つむぎ",
+    "creditUrl": "https://voicevox.hiroshiba.jp/product/kasukabe_tsumugi/"
+  },
+  {
+    "id": "ami",
+    "pack": 1,
+    "labelJa": "小春音アミ",
+    "labelEn": "Koharune Ami",
+    "credit": "Style-Bert-VITS2モデル: 小春音アミ、あみたろの声素材工房 (https://amitaro.net/)",
+    "creditUrl": "https://amitaro.net/"
+  }
+]
