@@ -22,6 +22,20 @@ $ npm run preview
 $ npm test
 ```
 
+## Browsers
+
+Katachi is written for current browsers. Every push runs the browser tests (`tests/browsers.json`) in Chrome, Edge, Chromium, Firefox and WebKit, at desktop size and as an Android phone and an iPhone, and a deploy only goes out when they pass. Real Safari runs weekly. ✅ means checked on the date shown; ❔ means not checked yet, not that it fails. Real phones are checked by hand (the "Testing in browsers" guide in concatn8-modules).
+
+| Browser | Opens and works | Install | Works offline | Last checked |
+| --- | :---: | :---: | :---: | --- |
+| Chrome / Edge, desktop | ✅ | ✅ | ❌ | 2026-12-01, automated (Chrome, Edge and Chromium) |
+| Firefox, desktop | ✅ | not offered by Firefox | ❌ | 2026-12-01, automated |
+| Safari, macOS | ✅ | ❔ | ❌ | 2026-12-01, automated in WebKit, Safari's engine. Real Safari: ❔ until the weekly run |
+| Chrome, Android | ✅ | ✅ | ❌ | 2026-12-01, automated on an emulated Pixel 7. A real phone: ❔ |
+| Safari, iPhone and iPad | ✅ | ❔ (Add to Home Screen) | ❌ | 2026-12-01, automated on an emulated iPhone 14 (WebKit). A real phone: ❔ |
+
+Katachi has no service worker yet, so it needs a connection.
+
 ## Design
 
 The look follows [Kanji Nexus](https://kanjinexus.concatn8.com/), a sibling concatn8 app: the same colour tokens with light and dark themes, a header with icon buttons and a 日本語 / EN switch, and card surfaces. The theme follows the system setting and the language follows the browser, until you pick one in the header.
