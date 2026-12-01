@@ -52,7 +52,7 @@ The order matters: a release with the move must never run at the old address bef
 
 1. DNS: add `CNAME katachi → <username>.github.io`.
 2. In this repository's Settings → Pages, change the custom domain to `katachi.concatn8.com`. The old address is briefly unserved; nobody's data is affected.
-3. Serve the old address from a second GitHub Pages site (the `ccn8-caleb/jpconj` repository, which builds this repository's `master`) with the custom domain `jpconj.concatn8.com`. While `master` is 0.9.6, it's just the app as before.
+3. Serve the old address from a second GitHub Pages site (the `ccn8-caleb/jpconj` repository, which builds this repository's `master`) with the custom domain `jpconj.concatn8.com`. Until `master` has 0.9.7, it's just the app as before.
 4. Add `https://katachi.concatn8.com` to the Google client's Authorized JavaScript origins (see `src/modules/sync/config.js`).
 5. Release 0.9.7 to `master`, then run the second site's workflow again. From then on, the old address moves people and their data to the new one.
 
