@@ -13,6 +13,8 @@
 import { buildSnapshot, readSnapshot, mergeData, syncText } from "../backup.js";
 
 export const STATE_KEY = "katachi_gdrive";
+/** The snapshot's file in the app's hidden Drive folder. */
+export const SYNC_FILE = "katachi.json";
 
 /** Small, fast string hash (FNV-1a), to notice local changes between syncs. */
 export function textHash(text) {
@@ -28,8 +30,8 @@ export class DriveSync {
 	/**
 	 * @param {Object} deps
 	 * @param {string} deps.clientId Google OAuth client id
-	 * @param {Object} deps.drive findFile/getMeta/download/create/update (+ TokenExpiredError, SYNC_FILE)
-	 * @param {Object} deps.auth cachedToken/requestToken/clearToken/revoke (+ AuthError)
+	 * @param {Object} deps.drive findFile/getMeta/download/create/update (+ TokenExpiredError): c8/drive/files.js
+	 * @param {Object} deps.auth cachedToken/requestToken/clearToken/revoke (+ AuthError): c8/drive/auth.js
 	 * @param {Storage} deps.storage where the sync state is kept (localStorage)
 	 * @param {() => Promise<Object>} deps.getLocal this device's data, expanded (see readSnapshot)
 	 * @param {(merged: Object) => Promise<void>} deps.applyMerged writes merged data to this device
@@ -143,7 +145,7 @@ export class DriveSync {
 		const localHash = textHash(syncText(local));
 
 		let meta = this.state.fileId ? await drive.getMeta(token, this.state.fileId) : null;
-		if (!meta) meta = await drive.findFile(token, drive.SYNC_FILE);
+		if (!meta) meta = await drive.findFile(token, SYNC_FILE);
 
 		// Nothing changed on either side since the last sync
 		if (meta && meta.id === this.state.fileId && meta.version === this.state.version && localHash === this.state.hash) return;
@@ -163,7 +165,7 @@ export class DriveSync {
 
 		if (!remote || mergedText !== syncText(remote)) {
 			const body = JSON.stringify(buildSnapshot({ ...merged, settings: null }, { appVersion }));
-			meta = meta ? await drive.update(token, meta.id, body) : await drive.create(token, body, drive.SYNC_FILE);
+			meta = meta ? await drive.update(token, meta.id, body) : await drive.create(token, body, SYNC_FILE);
 		}
 		this.state.fileId = meta.id;
 		this.state.version = meta.version;
