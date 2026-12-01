@@ -31,7 +31,8 @@ session can't read that repository, say so before starting.
 - Browser tests: `tests/c8/browsers/` is a copied concatn8-modules release (never edit
   it; refresh it with that repository's `tools/vendor.sh tests/c8`), and
   `tests/browsers.json` lists the page, its `ready` selector and the steps that exercise
-  it. CI's `browsers` job builds the app and runs them in Chromium, Chrome, Edge,
+  it. CI's `browsers` job, once per change (every push to development; on master only
+  for code development hasn't already passed), builds the app and runs them in Chromium, Chrome, Edge,
   Firefox and WebKit, and the deploy needs it. When the drill's controls change, update
   the steps in the same change. How to run them locally: the "Testing in browsers" guide
   in concatn8-modules.
