@@ -200,6 +200,7 @@ The tools are in `tools/voicebank/`:
 | `thermal_guard.sh` | Pauses the batch while the GPU is at 90 °C or above |
 | `overrides.tsv` | Reading and accent corrections for VOICEVOX |
 | `sbv2/` | Keeps Style-Bert-VITS2 on localhost: a server launcher and a patch |
+| `upload_packs.py` | Uploads a voice's clips to the R2 bucket, skipping ones already there |
 
 ### Generating the packs
 
@@ -212,6 +213,24 @@ The output goes to `~/katachi-voicebank/` (`VOICEBANK_WORK`), never inside the r
 - **Which clip is which.** A clip records the answer built from the written form (書かれる), which reads better than kana, and is identified by it together with the answer the app speaks today (かかれる). The id is the first 12 hex digits of SHA-1 of `kanji|kana`, defined once in `src/modules/voiceClips.js`. Changing that rule orphans every uploaded clip; `src/tests/voiceClips.test.js` pins it.
 - **Readings.** Both engines read text with OpenJTalk. When it reads the kanji differently from the app's kana (homographs such as 開く あく / ひらく, or 来させられる as きたさせられる), the clip is made from the kana instead, so it never says the wrong word. `misreads.tsv` lists these (about 4%).
 - **Overrides.** For VOICEVOX, `overrides.tsv` maps a clip's exact text to katakana with an accent mark, such as `書かれる` → `カカレ'ル` (the pitch drops after the mora before `'`). A changed override only applies to clips made after it: delete a clip to remake it.
+
+### Uploading
+
+Each voice is uploaded to `<voice>/<pack>/<clip id>.ogg` in the `concatn8-katachi-voicebank` bucket, served at `https://vox.katachi.concatn8.com`:
+
+```bash
+$ export R2_ENDPOINT=https://<account id>.r2.cloudflarestorage.com R2_BUCKET=concatn8-katachi-voicebank
+$ read -rs R2_API_TOKEN && export R2_API_TOKEN     # a Cloudflare API token with R2 write access
+$ W=~/katachi-voicebank
+$ uv run tools/voicebank/upload_packs.py $W/audio/tsumugi tsumugi 1 --answers $W/answers.tsv
+$ uv run tools/voicebank/upload_packs.py $W/audio/ami ami 1 --answers $W/answers.tsv
+```
+
+- **Credentials** come only from the environment (`R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`, or an API token they're derived from). Use a short-lived token and revoke it afterwards. The app needs none: it reads clips through the public domain.
+- **Repeatable.** Clips already in the bucket with the same content are skipped, so an interrupted upload can be run again. `--answers` uploads exactly the clip list and fails if any clip is missing locally.
+- **Pack numbers.** A pack's files never change: they're served with a one-year `immutable` cache header. A regeneration that changes existing clips goes to a new pack number (`tsumugi/2/`), and the app's pack number is changed in the same release. Adding clips for new answers can reuse the current pack.
+- **Upload before the release that needs them.** Cloudflare caches a "not found" answer for a few hours, so a clip asked for before it was uploaded can stay missing for a while.
+- **CORS:** `--cors-origin https://katachi.concatn8.com` sets the bucket rule (GET and HEAD). Playing clips in an `<audio>` element doesn't need it.
 
 ### Setting up the engines
 
