@@ -2,13 +2,13 @@
 // Data button opens it. Snapshots and merging live in modules/backup.js, sync in modules/sync/.
 import { t, getLang } from "./modules/i18n.js";
 import { showModal, closeModal, redrawModal, openModalName, escapeHtml } from "./modal.js";
-import { buildSnapshot, readSnapshot, describeData, transferPayload, gunzipBase64url, LINK_PREFIX } from "./modules/backup.js";
-import { moveTarget, hasData, moveUrl, MOVE_LINK_LIMIT } from "./modules/move.js";
+import { buildSnapshot, readSnapshot, describeData, transferPayload, gunzipBase64url } from "./modules/backup.js";
 import { DriveSync } from "./modules/sync/driveSync.js";
 import * as auth from "./modules/sync/auth.js";
 import * as drive from "./modules/sync/drive.js";
 import { GOOGLE_CLIENT_ID } from "./modules/sync/config.js";
 
+const LINK_PREFIX = "#import=";
 const LINK_LIMIT = 60_000; // characters; some apps truncate longer links
 const AUTO_SYNC_DELAY = 20_000; // after the last answer
 const NOTICE_KEY = "katachi_data_notice"; // a note to show after a reload
@@ -67,9 +67,6 @@ export class DataPanel {
 
 	/** Starts automatic sync and checks for a transfer link. Call once the app is ready. */
 	start() {
-		// At an old address, carry this device's data to the new one instead of running here
-		const target = moveTarget(location.hostname);
-		if (target) return this.moveTo(target);
 		if (this.sync) {
 			// Pick up other devices' answers on return, and send ours when leaving or reconnecting
 			document.addEventListener("visibilitychange", () => this.sync.enabled && this.sync.sync());
@@ -94,22 +91,6 @@ export class DataPanel {
 			this.notice = { tone: "ok", ja: "この端末のデータをバックアップの内容に置き換えました。", en: "This device's data now matches the backup." };
 			this.open();
 		}
-	}
-
-	/**
-	 * Goes to the app's new address, taking this device's data along in a transfer link, where
-	 * the usual "merge or replace" choice imports it. Data stays here too, as a fallback.
-	 */
-	async moveTo(target) {
-		let payload = null;
-		try {
-			const local = await this.app.getLocal();
-			if (hasData(local)) ({ payload } = await transferPayload(await this.snapshot(), { limit: MOVE_LINK_LIMIT }));
-		} catch (err) {
-			// Still move: the old address keeps the data, and a backup file can be made there
-			console.error("[move] couldn't pack this device's data", err);
-		}
-		location.replace(moveUrl(target, { pathname: location.pathname, search: location.search, payload }));
 	}
 
 	/** After each answer: sync a little later, once answering pauses. */

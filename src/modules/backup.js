@@ -197,9 +197,6 @@ export async function gunzipBase64url(b64) {
 	return new Response(stream).text();
 }
 
-/** What a transfer link puts before its payload: <app URL>#import=<payload>. */
-export const LINK_PREFIX = "#import=";
-
 /**
  * The payload for a transfer link: the whole snapshot when it fits in `limit` characters,
  * otherwise only the most recent answer history that fits (progress, streaks and settings always
