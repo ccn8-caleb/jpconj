@@ -1,30 +1,31 @@
-// Minimal Drive REST v3 client (from Kanji Nexus, a sibling concatn8 app) for one JSON file in the hidden appDataFolder.
+// Minimal Drive REST v3 client for JSON files in the hidden appDataFolder. File names
+// are the app's own. Taken from Kanji Nexus 0.6.9.
 // The folder is private to this app: invisible in the Drive UI and to other apps.
 
-const API = "https://www.googleapis.com/drive/v3/files";
-const UPLOAD = "https://www.googleapis.com/upload/drive/v3/files";
-export const SYNC_FILE = "katachi.json"; // the learner's snapshot (modules/backup.js)
-const META_FIELDS = "id,version,modifiedTime";
+const API = 'https://www.googleapis.com/drive/v3/files';
+const UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files';
+const META_FIELDS = 'id,version,modifiedTime';
 
 export class TokenExpiredError extends Error {}
 
 async function call(token, url, options = {}) {
   const res = await fetch(url, { ...options, headers: { Authorization: `Bearer ${token}`, ...options.headers } });
-  if (res.status === 401) throw new TokenExpiredError("Google token expired");
+  if (res.status === 401) throw new TokenExpiredError('Google token expired');
   if (res.status === 404) return null;
   if (!res.ok) {
-    let detail = "";
+    let detail = '';
     try {
-      detail = (await res.json())?.error?.message || "";
+      detail = (await res.json())?.error?.message || '';
     } catch (_) {}
-    throw new Error(`Google Drive ${res.status}${detail ? `: ${detail}` : ""}`);
+    throw new Error(`Google Drive ${res.status}${detail ? `: ${detail}` : ''}`);
   }
   return res;
 }
 
 // Newest file with this name (two devices connecting at once could create two).
 export async function findFile(token, name) {
-  const q = encodeURIComponent(`name = '${name}' and trashed = false`);
+  const quoted = name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  const q = encodeURIComponent(`name = '${quoted}' and trashed = false`);
   const res = await call(token, `${API}?spaces=appDataFolder&q=${q}&orderBy=modifiedTime desc&pageSize=10&fields=files(${META_FIELDS})`);
   return (await res.json()).files?.[0] || null;
 }
@@ -36,19 +37,19 @@ export async function getMeta(token, id) {
 
 export async function download(token, id) {
   const res = await call(token, `${API}/${id}?alt=media`);
-  if (!res) throw new Error("Google Drive file disappeared");
+  if (!res) throw new Error('Google Drive file disappeared');
   return res.text();
 }
 
 export async function create(token, text, name) {
-  const boundary = `katachi-${Math.random().toString(36).slice(2)}`;
+  const boundary = `c8-${Math.random().toString(36).slice(2)}`;
   const body =
     `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n` +
-    JSON.stringify({ name, parents: ["appDataFolder"], mimeType: "application/json" }) +
+    JSON.stringify({ name, parents: ['appDataFolder'], mimeType: 'application/json' }) +
     `\r\n--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${text}\r\n--${boundary}--`;
   const res = await call(token, `${UPLOAD}?uploadType=multipart&fields=${META_FIELDS}`, {
-    method: "POST",
-    headers: { "Content-Type": `multipart/related; boundary=${boundary}` },
+    method: 'POST',
+    headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
     body,
   });
   return res.json();
@@ -56,15 +57,15 @@ export async function create(token, text, name) {
 
 export async function update(token, id, text) {
   const res = await call(token, `${UPLOAD}/${id}?uploadType=media&fields=${META_FIELDS}`, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json; charset=UTF-8" },
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json; charset=UTF-8' },
     body: text,
   });
-  if (!res) throw new Error("Google Drive file disappeared");
+  if (!res) throw new Error('Google Drive file disappeared');
   return res.json();
 }
 
 // App-data files can't be trashed, only deleted (permanently).
 export async function remove(token, id) {
-  await call(token, `${API}/${id}`, { method: "DELETE" });
+  await call(token, `${API}/${id}`, { method: 'DELETE' });
 }

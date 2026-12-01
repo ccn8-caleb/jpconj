@@ -4,16 +4,15 @@ import { t, getLang } from "./modules/i18n.js";
 import { showModal, closeModal, redrawModal, openModalName, escapeHtml } from "./modal.js";
 import { buildSnapshot, readSnapshot, describeData, transferPayload, gunzipBase64url } from "./modules/backup.js";
 import { DriveSync } from "./modules/sync/driveSync.js";
-import * as auth from "./modules/sync/auth.js";
-import * as drive from "./modules/sync/drive.js";
-import { GOOGLE_CLIENT_ID } from "./modules/sync/config.js";
+import * as auth from "./c8/drive/auth.js";
+import * as drive from "./c8/drive/files.js";
+import config from "./c8/config.js";
 
 const LINK_PREFIX = "#import=";
 const LINK_LIMIT = 60_000; // characters; some apps truncate longer links
 const AUTO_SYNC_DELAY = 20_000; // after the last answer
 const NOTICE_KEY = "katachi_data_notice"; // a note to show after a reload
 
-const isSecureOrigin = () => location.protocol === "https:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
 const fmtDate = (ts) =>
 	ts == null ? "–" : new Date(ts).toLocaleDateString(getLang() === "ja" ? "ja-JP" : "en-US", { year: "numeric", month: "short", day: "numeric" });
 const fmtTime = (ts) => new Date(ts).toLocaleTimeString(getLang() === "ja" ? "ja-JP" : "en-US", { hour: "2-digit", minute: "2-digit" });
@@ -50,9 +49,9 @@ export class DataPanel {
 		this.app = app;
 		this.notice = null; // { tone, ja, en } shown at the top of the panel
 		this.sync = null;
-		if (GOOGLE_CLIENT_ID && isSecureOrigin()) {
+		if (auth.driveConfigured && auth.isSecureOrigin()) {
 			this.sync = new DriveSync({
-				clientId: GOOGLE_CLIENT_ID,
+				clientId: config.drive.clientId,
 				drive,
 				auth,
 				storage: localStorage,
@@ -153,7 +152,7 @@ export class DataPanel {
 			: "";
 		const canShareFiles = typeof navigator.canShare === "function";
 		let driveBlock = "";
-		if (!GOOGLE_CLIENT_ID) {
+		if (!auth.driveConfigured) {
 			driveBlock = "";
 		} else if (!this.sync) {
 			driveBlock = `<p class="review-note">${t("Google Drive同期はHTTPSでのみ使えます。", "Google Drive sync needs the site to be opened over HTTPS.")}</p>`;
@@ -198,7 +197,7 @@ export class DataPanel {
 				<button type="button" class="tb-btn" id="data-link">${t("転送リンクをコピー", "Copy transfer link")}</button>
 				${canShareFiles ? `<button type="button" class="tb-btn" id="data-share">${t("ファイルを共有", "Share backup file")}</button>` : ""}
 			</div>
-			${GOOGLE_CLIENT_ID ? `<h3>Google Drive</h3>${driveBlock}` : ""}
+			${auth.driveConfigured ? `<h3>Google Drive</h3>${driveBlock}` : ""}
 			<div class="k-modal-actions">
 				<button type="button" class="tb-btn" data-close>${t("閉じる", "Close")}</button>
 			</div>`;
