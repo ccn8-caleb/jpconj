@@ -187,7 +187,7 @@ JLPT level data comes from [Jonathan Waller's JLPT resources](https://www.tanos.
 
 ## Voice packs
 
-Voice packs are pre-recorded clips of every answer, made with text-to-speech engines on a machine with a GPU: 春日部つむぎ ([VOICEVOX](https://voicevox.hiroshiba.jp/)) and 小春音アミ ([Style-Bert-VITS2](https://github.com/litagin02/Style-Bert-VITS2), ノーマル style). They're hosted outside this repository; see [decision 001](docs/decisions/001-host-voice-packs-on-cloudflare-r2.md) (draft). The app doesn't play them yet.
+Voice packs are pre-recorded clips of every answer, made with text-to-speech engines on a machine with a GPU: 春日部つむぎ ([VOICEVOX](https://voicevox.hiroshiba.jp/)) and 小春音アミ ([Style-Bert-VITS2](https://github.com/litagin02/Style-Bert-VITS2), ノーマル style). They're hosted outside this repository; see [decision 001](docs/decisions/001-host-voice-packs-on-cloudflare-r2.md). The app doesn't play them yet.
 
 The tools are in `tools/voicebank/`:
 
