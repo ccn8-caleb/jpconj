@@ -11,12 +11,12 @@ Katachi is a fork of [Japanese Conjugation Practice](https://github.com/baileysn
 # install dependencies
 $ npm install
 
-# serve with hot reload at localhost:1234
+# serve with hot reload at localhost:1234 (Vite)
 $ npm run dev
 
-# build for production
-# minifies and outputs into /dist
+# build for production into /dist, then serve that build
 $ npm run build
+$ npm run preview
 
 # run the test suite
 $ npm test
@@ -35,7 +35,7 @@ The version lives in `src/modules/version.js` and `package.json` (they must matc
 
 ## Deployment
 
-Pushing to `master` deploys the site to GitHub Pages via `.github/workflows/deploy.yml`. The workflow runs the tests, builds with Parcel and publishes `dist/`. Pull requests are tested and built but not deployed, and a redeploy can be started from the Actions tab ("Run workflow").
+Work happens on feature branches merged into `development`, which runs the tests and the build but never deploys. Merging `development` into `master` deploys the site to GitHub Pages via `.github/workflows/deploy.yml`. The workflow runs the tests, builds with Vite (`vite.config.js`) and publishes `dist/`. Pull requests are tested and built too, and a redeploy can be started from the Actions tab ("Run workflow").
 
 One-time setup in the repository's **Settings → Pages**:
 

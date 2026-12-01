@@ -1,6 +1,6 @@
 # Katachi (jpconj) — notes for agents
 
-Japanese conjugation drill, built with Parcel (`src/`, `npm run dev` / `build`). A fork of
+Japanese conjugation drill, built with Vite (`src/`, `npm run dev` / `build`; `vite.config.js`). A fork of
 baileysnyder/japanese-conjugation, kept under GPL-3.0. Its look follows Kanji Nexus, and
 its Google Drive sync (`src/modules/sync/`) is a cousin of Kanji Nexus's
 (`site/js/sync/google-drive/`): when changing either, check whether the same change
@@ -23,6 +23,8 @@ session can't read that repository, say so before starting.
 - Versioning: patch bump per release in `src/modules/version.js` **and** `package.json`
   (CI fails if they differ), plus a `## [x.y.z] — YYYY-MM-DD — Title` entry in
   CHANGELOG.md. 1.0.0 is reserved for phase 5 (see README "Versioning").
-- Branches: `master` deploys (`.github/workflows/deploy.yml`); pull requests are tested
-  and built only. **[guess]** The shared feature → `development` → `master` flow isn't
-  set up here yet; branch from `master` until it is.
+- Files the web manifest lists live in `src/public/` and are copied as they are; anything
+  imported from HTML, CSS or JS is bundled. Put a new icon or manifest asset in
+  `src/public/`.
+- Branches: feature → `development` (checks only) → `master` (deploys, via
+  `.github/workflows/deploy.yml`).

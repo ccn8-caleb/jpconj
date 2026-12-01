@@ -1,24 +1,22 @@
 {
 	"name": "katachi",
-	"version": "0.9.5",
+	"version": "0.9.6",
 	"private": true,
 	"description": "Katachi 形: a Japanese conjugation drill (fork of baileysnyder/japanese-conjugation)",
 	"license": "SEE LICENSE IN LICENSE",
 	"dependencies": {
 		"wanakana": "^5.0.2"
 	},
-	"devDependencies": {
-		"@parcel/packager-raw-url": "^2.12.0",
-		"@parcel/transformer-webmanifest": "^2.12.0",
-		"parcel": "^2.12.0"
-	},
-	"source": "src/index.html",
 	"type": "module",
 	"scripts": {
-		"dev": "parcel --dist-dir ./hot-reload-temp",
-		"build": "parcel build --dist-dir ./dist --no-source-maps --public-url ./",
+		"dev": "vite",
+		"build": "vite build",
+		"preview": "vite preview",
 		"test": "node --test src/tests/*.test.js",
 		"expand-words": "node src/scripts/expandWords.js",
 		"import-jlpt": "node src/scripts/importJlpt.js"
+	},
+	"devDependencies": {
+		"vite": "^6.4.6"
 	}
 }
