@@ -20,6 +20,12 @@ session can't read that repository, say so before starting.
 - Translations: every string needs Japanese and English (`t("日本語", "English")` or
   `data-ja` / `data-en`); `src/tests/i18n.test.js` checks it. A form's English `label` is
   a stored key: never change it.
+- Theme: the font and design tokens come from a copied ccn8-caleb/concatn8-modules release
+  in `src/c8/theme/` (imported at the top of `src/style.css`). **Never edit it here**:
+  change the module there, release it, and copy it in with that repository's
+  `tools/vendor.sh src/c8`; CI fails on an edited copy (`tools/check-copy.sh`). Katachi's
+  colours in that theme are in `src/brand.css`; its header and components stay in
+  `src/style.css`.
 - Versioning: patch bump per release in `src/modules/version.js` **and** `package.json`
   (CI fails if they differ), plus a `## [x.y.z] — YYYY-MM-DD — Title` entry in
   CHANGELOG.md. 1.0.0 is reserved for phase 5 (see README "Versioning").
