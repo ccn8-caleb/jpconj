@@ -1,7 +1,9 @@
 # Builds the app and publishes it with GitHub Pages.
 #
+# Branches: feature branches → development (checked, not deployed) → master (deployed).
 # - Push to master: test, build, deploy.
-# - Pull request: test and build only, so broken changes are caught before merging.
+# - Push to development, or a pull request: test and build only, so broken changes are
+#   caught before they reach master.
 # - "Run workflow" on the Actions tab: redeploy master by hand.
 #
 # One-time setup: Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
@@ -11,7 +13,7 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [master]
+    branches: [master, development]
   pull_request:
   workflow_dispatch:
 
@@ -66,13 +68,13 @@ jobs:
         run: npm run build
 
       - name: Upload site
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
   deploy:
-    if: github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     permissions:

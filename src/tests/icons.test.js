@@ -2,10 +2,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-// The PNG/ICO icons are rendered from src/icon.svg and src/favicon.svg. A failed render
+// The PNG/ICO icons (in src/public/) are rendered from src/icon.svg and src/favicon.svg. A failed render
 // produces a near-empty image (e.g. a browser's "missing image" placeholder), so check each
 // file is a real PNG of the right size with enough detail to be the emblem.
-const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url));
+const read = (name) => readFileSync(new URL(`../public/${name}`, import.meta.url));
+// The SVG sources stay in src/ (Vite bundles favicon.svg), not src/public/.
+const readSource = (name) => readFileSync(new URL(`../${name}`, import.meta.url));
 
 function pngSize(buf) {
 	assert.equal(buf.subarray(1, 4).toString("ascii"), "PNG", "not a PNG");
@@ -39,7 +41,7 @@ test("favicon.ico holds 16, 32 and 48 px renders", () => {
 
 test("the SVG sources are the Katachi emblem", () => {
 	for (const file of ["icon.svg", "favicon.svg"]) {
-		const svg = read(file).toString("utf8");
+		const svg = readSource(file).toString("utf8");
 		assert.match(svg, /<title>Katachi<\/title>/);
 		assert.match(svg, /viewBox="0 0 64 64"/);
 	}
