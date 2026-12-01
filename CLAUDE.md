@@ -1,6 +1,6 @@
-# Katachi (jpconj) — notes for agents
+# Katachi — notes for agents
 
-Japanese conjugation drill, built with Vite (`src/`, `npm run dev` / `build`; `vite.config.js`). A fork of
+Katachi (repository `ccn8-caleb/katachi`, formerly `jpconj`): a Japanese conjugation drill, built with Vite (`src/`, `npm run dev` / `build`; `vite.config.js`). A fork of
 baileysnyder/japanese-conjugation, kept under GPL-3.0. Its look follows Kanji Nexus, and
 its Google Drive sync (`src/modules/sync/`) is a cousin of Kanji Nexus's
 (`site/js/sync/google-drive/`): when changing either, check whether the same change
