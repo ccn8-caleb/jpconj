@@ -1,0 +1,15 @@
+{
+  "site": "dist",
+  "offline": false,
+  "pages": [
+    {
+      "path": "index.html",
+      "ready": "#verb-text:not(:empty)",
+      "steps": [
+        { "fill": "#main-text-input", "text": "あ" },
+        { "press": "#main-text-input", "key": "Enter" },
+        { "see": "#status-text", "text": "○" }
+      ]
+    }
+  ]
+}

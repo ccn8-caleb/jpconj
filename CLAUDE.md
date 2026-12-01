@@ -28,6 +28,13 @@ session can't read that repository, say so before starting.
   `tools/vendor.sh src/c8`; CI fails on an edited copy (`tools/check-copy.sh`). Katachi's
   colours in that theme are in `src/brand.css`; its header and components stay in
   `src/style.css`.
+- Browser tests: `tests/c8/browsers/` is a copied concatn8-modules release (never edit
+  it; refresh it with that repository's `tools/vendor.sh tests/c8`), and
+  `tests/browsers.json` lists the page, its `ready` selector and the steps that exercise
+  it. CI's `browsers` job builds the app and runs them in Chromium, Chrome, Edge,
+  Firefox and WebKit, and the deploy needs it. When the drill's controls change, update
+  the steps in the same change. How to run them locally: the "Testing in browsers" guide
+  in concatn8-modules.
 - Versioning: patch bump per release in `src/modules/version.js` **and** `package.json`
   (CI fails if they differ), plus a `## [x.y.z] — YYYY-MM-DD — Title` entry in
   CHANGELOG.md. 1.0.0 is reserved for phase 5 (see README "Versioning").

@@ -1,2 +1,7 @@
 /node_modules
 /dist
+
+# Browser tests: installed packages and results
+tests/c8/browsers/node_modules/
+browser-results.json
+browser-test-results/
