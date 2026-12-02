@@ -64,7 +64,11 @@ export class AudioPlugin {
 			// 2. Read the answer: the chosen voice pack's clip, or the system voice
 			if (word?.wordJSON && word?.conjugation) {
 				this.player.play(this.voiceId, word.wordJSON, word.conjugation).catch((err) => {
-					console.info("[voice] couldn't read the answer:", err);
+					// A bug: report it (the browser tests fail on console errors) and still read
+					// the answer the way the plugin did before voice packs.
+					console.error("[voice] couldn't read the answer:", err);
+					const answer = word.conjugation.validAnswers?.[0];
+					if (answer) this.speakJapanese(answer);
 				});
 			}
 		});

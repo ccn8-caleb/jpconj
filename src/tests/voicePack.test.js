@@ -136,6 +136,58 @@ describe("voice packs", () => {
 	});
 });
 
+describe("in a browser", () => {
+	// Browsers' setTimeout/clearTimeout throw "Illegal invocation" when called as a method of
+	// another object; Node's don't. 0.9.11 stored them on the player and called
+	// this.setTimer(...), so in browsers the clip loaded but never played.
+	function withBrowserTimers(fn) {
+		const real = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout };
+		const strict = (name) =>
+			function (...args) {
+				if (this !== undefined && this !== globalThis) throw new TypeError(`Illegal invocation (${name})`);
+				return real[name].apply(globalThis, args);
+			};
+		globalThis.setTimeout = strict("setTimeout");
+		globalThis.clearTimeout = strict("clearTimeout");
+		return Promise.resolve()
+			.then(fn)
+			.finally(() => Object.assign(globalThis, real));
+	}
+
+	test("the player's own timers work with browser-style setTimeout", () =>
+		withBrowserTimers(async () => {
+			const spoken = [];
+			const reported = [];
+			const player = new VoicePlayer({
+				createAudio: (url) => new FakeAudio(url, "plays"),
+				speak: (text) => spoken.push(text),
+				environment: () => GOOD,
+				log: () => {},
+				report: (m, err) => reported.push(`${m} ${err}`),
+			});
+			assert.equal(await player.play("tsumugi", kuru, causativePassive), "clip");
+			assert.deepEqual(spoken, []);
+			assert.deepEqual(reported, []);
+		}));
+
+	test("an unexpected error is reported, and the system voice still reads the answer", async () => {
+		const spoken = [];
+		const reported = [];
+		const player = new VoicePlayer({
+			createAudio: () => {
+				throw new Error("boom");
+			},
+			speak: (text) => spoken.push(text),
+			environment: () => GOOD,
+			log: () => {},
+			report: (m, err) => reported.push(`${m} ${err}`),
+		});
+		assert.equal(await player.play("tsumugi", kuru, causativePassive), "system");
+		assert.deepEqual(spoken, ["こさせられる"]);
+		assert.match(reported[0], /using the system voice.*boom/);
+	});
+});
+
 describe("voice choices", () => {
 	test("つむぎ is the default, and an unknown stored choice falls back to it", () => {
 		assert.equal(DEFAULT_VOICE, "tsumugi");
