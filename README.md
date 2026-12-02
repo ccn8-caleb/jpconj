@@ -185,6 +185,78 @@ In the app's options, **JLPT vocabulary** limits the drill to words at the chose
 
 JLPT level data comes from [Jonathan Waller's JLPT resources](https://www.tanos.co.uk/jlpt/) (Creative Commons Attribution), via [open-anki-jlpt-decks](https://github.com/jamsinclair/open-anki-jlpt-decks) (MIT, © 2020 Jamie Sinclair). The source is pinned to a specific commit in `src/scripts/lib/jlpt.js`. Only the level tags are stored in this repository.
 
+## Voice packs
+
+Voice packs are pre-recorded clips of every answer, made with text-to-speech engines on a machine with a GPU: 春日部つむぎ ([VOICEVOX](https://voicevox.hiroshiba.jp/)) and 小春音アミ ([Style-Bert-VITS2](https://github.com/litagin02/Style-Bert-VITS2), ノーマル style). They're hosted outside this repository; see [decision 001](docs/decisions/001-host-voice-packs-on-cloudflare-r2.md).
+
+In the app, the audio plugin (`src/plugins/audioPlugin.js`, logic in `src/plugins/voicePack.js`) reads each answer with the voice chosen under **Options → Voice**: つむぎ by default, アミ, or the device's own voice (Web Speech). It works out the answer's clip id itself and loads `<base>/<voice>/<pack>/<clip id>.ogg`. When that can't work, it says why in the console (`[voice] system voice for …`) and the device's voice reads the answer instead: the browser can't play Ogg Opus (Safari may not), the device is offline, the clip is missing or fails, or it doesn't start within 1.5 s.
+
+- **Voices and pack numbers** are in `src/data/voices.json`, with the credit each voice's licence asks for (shown under the voice choice).
+- **The base URL** is `VITE_VOICE_BASE_URL` in `.env`, read at build time. Leave it empty to build without voice packs.
+
+The tools are in `tools/voicebank/`:
+
+| File | What it does |
+|---|---|
+| `run_batch.sh` | The whole run: export, clip list, then each voice in turn |
+| `export_answers.mjs` | Every question the drill can ask, from the app's own engine, with its clip id |
+| `build_answers.py` | The clip list (one per distinct answer), checking each reading |
+| `gen_clips.py` | Synthesises and encodes clips (Opus 16 kb/s `.ogg`), skipping ones already made |
+| `thermal_guard.sh` | Pauses the batch while the GPU is at 90 °C or above |
+| `overrides.tsv` | Reading and accent corrections for VOICEVOX |
+| `sbv2/` | Keeps Style-Bert-VITS2 on localhost: a server launcher and a patch |
+| `upload_packs.py` | Uploads a voice's clips to the R2 bucket, skipping ones already there |
+
+### Generating the packs
+
+```bash
+$ tools/voicebank/run_batch.sh       # about 6 hours for both voices on an RTX 3070
+```
+
+The output goes to `~/katachi-voicebank/` (`VOICEBANK_WORK`), never inside the repository: `audio/<voice>/<clip id>.ogg`, the clip list `answers.tsv`, `misreads.tsv` and `logs/`. Running it again resumes; finished clips are skipped. The engines run one at a time, each bound to `127.0.0.1`, and are stopped at the end. The script's header lists its settings (paths to the engines, encoder count, temperature limits).
+
+- **Which clip is which.** A clip records the answer built from the written form (書かれる), which reads better than kana, and is identified by it together with the answer the app speaks today (かかれる). The id is the first 12 hex digits of SHA-1 of `kanji|kana`, defined once in `src/modules/voiceClips.js`. Changing that rule orphans every uploaded clip; `src/tests/voiceClips.test.js` pins it.
+- **Readings.** Both engines read text with OpenJTalk. When it reads the kanji differently from the app's kana (homographs such as 開く あく / ひらく, or 来させられる as きたさせられる), the clip is made from the kana instead, so it never says the wrong word. `misreads.tsv` lists these (about 4%).
+- **Overrides.** For VOICEVOX, `overrides.tsv` maps a clip's exact text to katakana with an accent mark, such as `書かれる` → `カカレ'ル` (the pitch drops after the mora before `'`). A changed override only applies to clips made after it: delete a clip to remake it.
+
+### Uploading
+
+Each voice is uploaded to `<voice>/<pack>/<clip id>.ogg` in the `concatn8-katachi-voicebank` bucket, served at `https://vox.katachi.concatn8.com`:
+
+```bash
+$ export R2_ENDPOINT=https://<account id>.r2.cloudflarestorage.com R2_BUCKET=concatn8-katachi-voicebank
+$ read -rs R2_API_TOKEN && export R2_API_TOKEN     # a Cloudflare API token with R2 write access
+$ W=~/katachi-voicebank
+$ uv run tools/voicebank/upload_packs.py $W/audio/tsumugi tsumugi 1 --answers $W/answers.tsv
+$ uv run tools/voicebank/upload_packs.py $W/audio/ami ami 1 --answers $W/answers.tsv
+```
+
+- **Credentials** come only from the environment (`R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`, or an API token they're derived from). Use a short-lived token and revoke it afterwards. The app needs none: it reads clips through the public domain.
+- **Repeatable.** Clips already in the bucket with the same content are skipped, so an interrupted upload can be run again. `--answers` uploads exactly the clip list and fails if any clip is missing locally.
+- **Pack numbers.** A pack's files never change: they're served with a one-year `immutable` cache header. A regeneration that changes existing clips goes to a new pack number (`tsumugi/2/`), and the app's pack number is changed in the same release. Adding clips for new answers can reuse the current pack.
+- **Upload before the release that needs them.** Cloudflare caches a "not found" answer for a few hours, so a clip asked for before it was uploaded can stay missing for a while.
+- **CORS:** `--cors-origin https://katachi.concatn8.com` sets the bucket rule (GET and HEAD). Playing clips in an `<audio>` element doesn't need it.
+
+### Setting up the engines
+
+Needs Node.js 22 or later and an NVIDIA GPU (on WSL, the driver comes from Windows; `nvidia-smi` must work).
+
+- **VOICEVOX engine:** the `linux-nvidia` build from [its releases](https://github.com/VOICEVOX/voicevox_engine/releases), unpacked to `~/voicevox/engine` (`VOICEVOX_DIR`). It's a split `.7z.001`/`.7z.002` archive; the standalone `7zz` from 7-zip.org unpacks it without root.
+- **Style-Bert-VITS2:** clone it to `~/sbv2` (`SBV2_DIR`), then:
+
+  ```bash
+  $ uv venv venv --python 3.10      # it supports Python 3.9–3.11
+  $ source venv/bin/activate
+  $ uv pip install "torch<2.4" "torchaudio<2.4" --index-url https://download.pytorch.org/whl/cu118
+  $ uv pip install -r requirements-infer.txt "setuptools<81" "transformers>=4.40,<4.50" imageio-ffmpeg
+  $ python initialize.py            # downloads the default models, including koharune-ami
+  $ git apply ../path/to/katachi/tools/voicebank/sbv2/localhost-worker.patch
+  ```
+
+  The pins matter: `transformers` 5 needs a newer torch than Style-Bert-VITS2 allows, and its text worker imports `pkg_resources`, which newer `setuptools` dropped. `imageio-ffmpeg` provides ffmpeg if the system has none. The patch keeps its text worker on `127.0.0.1` (upstream binds to the machine's hostname, which can be a public address).
+
+Voice credits, required wherever the audio is published: `VOICEVOX:春日部つむぎ`, and `Style-Bert-VITS2モデル: 小春音アミ、あみたろの声素材工房 (https://amitaro.net/)`.
+
 ## To-do
 
 - main.js refactor

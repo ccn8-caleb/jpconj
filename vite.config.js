@@ -6,6 +6,7 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
 	root: "src",
+	envDir: "..", // .env at the repository root (the voice pack URL)
 	base: "./", // relative URLs, so the build works under any path
 	build: {
 		outDir: "../dist",

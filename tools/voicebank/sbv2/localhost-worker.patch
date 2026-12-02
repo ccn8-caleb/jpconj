@@ -1,0 +1,26 @@
+diff --git a/style_bert_vits2/nlp/japanese/pyopenjtalk_worker/worker_client.py b/style_bert_vits2/nlp/japanese/pyopenjtalk_worker/worker_client.py
+index c4c5606..6e2c083 100644
+--- a/style_bert_vits2/nlp/japanese/pyopenjtalk_worker/worker_client.py
++++ b/style_bert_vits2/nlp/japanese/pyopenjtalk_worker/worker_client.py
+@@ -16,7 +16,7 @@ class WorkerClient:
+         sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+         # timeout: 60 seconds
+         sock.settimeout(60)
+-        sock.connect((socket.gethostname(), port))
++        sock.connect(("127.0.0.1", port))
+         self.sock = sock
+ 
+     def __enter__(self) -> "WorkerClient":
+diff --git a/style_bert_vits2/nlp/japanese/pyopenjtalk_worker/worker_server.py b/style_bert_vits2/nlp/japanese/pyopenjtalk_worker/worker_server.py
+index 0a46b57..73d04dc 100644
+--- a/style_bert_vits2/nlp/japanese/pyopenjtalk_worker/worker_server.py
++++ b/style_bert_vits2/nlp/japanese/pyopenjtalk_worker/worker_server.py
+@@ -72,7 +72,7 @@ class WorkerServer:
+         logger.info("start pyopenjtalk worker server")
+         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server_socket:
+             server_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+-            server_socket.bind((socket.gethostname(), port))
++            server_socket.bind(("127.0.0.1", port))
+             server_socket.listen()
+             sockets = [server_socket]
+             no_client_since = time.time()
