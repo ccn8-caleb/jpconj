@@ -9,6 +9,18 @@ the version under the app's options and in `<meta name="app-version">`.
 number only moves for a milestone called out on purpose: 1.0.0 when phase 5 (mistake review,
 stats page, sync) ships.
 
+## [0.9.12] — 2026-12-02 — Recorded voices play again
+
+0.9.11's recorded voices loaded but never played, and nothing read the answer instead. Answers are read aloud again: by the voice chosen under **Options → Voice**, or by your device's voice when a recording can't play.
+
+### Fixed
+
+- **Silent answers:** the player called the browser's timer in a way browsers refuse, so it
+  stopped before playing. Its tests ran in Node, which allows it; a new test checks it the
+  way browsers do.
+- **Errors in reading an answer** now fall back to your device's voice instead of silence,
+  and are reported as console errors, which the browser tests fail on.
+
 ## [0.9.11] — 2026-12-02 — Recorded voices
 
 Answers are now read aloud by a recorded voice, the same on every device, instead of whatever voice the device has. Choose the voice under **Options → Voice**: 春日部つむぎ (the default), 小春音アミ, or your device's voice as before. When a recording can't be played (offline, or a browser that can't play Ogg Opus, which may include Safari), your device's voice reads the answer instead.

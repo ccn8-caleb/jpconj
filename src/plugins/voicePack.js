@@ -49,11 +49,16 @@ export class VoicePlayer {
 	 * @param {(text: string) => void} deps.speak        the system voice
 	 * @param {() => void} [deps.cancelSpeech]
 	 * @param {() => {baseUrl: string, canPlayOpus: boolean, online: boolean, hasCrypto: boolean}} deps.environment
-	 * @param {(message: string) => void} [deps.log]     where fallbacks are reported
+	 * @param {(message: string) => void} [deps.log]     where expected fallbacks are reported
+	 * @param {(message: string, err: unknown) => void} [deps.report]  where bugs are reported
 	 */
 	constructor({ createAudio, speak, cancelSpeech = () => {}, environment, log = (m) => console.info(m),
-		setTimer = setTimeout, clearTimer = clearTimeout, startTimeoutMs = START_TIMEOUT_MS }) {
-		Object.assign(this, { createAudio, speak, cancelSpeech, environment, log, setTimer, clearTimer, startTimeoutMs });
+		report = (m, err) => console.error(m, err),
+		// Wrapped, not stored as is: a browser's setTimeout throws "Illegal invocation" when it's
+		// called as a method of another object (this.setTimer(...)).
+		setTimer = (fn, ms) => setTimeout(fn, ms), clearTimer = (id) => clearTimeout(id),
+		startTimeoutMs = START_TIMEOUT_MS }) {
+		Object.assign(this, { createAudio, speak, cancelSpeech, environment, log, report, setTimer, clearTimer, startTimeoutMs });
 		this.current = null; // { cancel() } for the answer being read
 	}
 
@@ -83,6 +88,17 @@ export class VoicePlayer {
 		};
 
 		if (voiceId === SYSTEM_VOICE) return system(null);
+		try {
+			return await this.playClip(voiceId, kanji, kana, session, () => stopped, (v) => (stopped = v), system);
+		} catch (err) {
+			// A bug, not an expected fallback: say so loudly (the browser tests fail on
+			// console errors), but still read the answer.
+			this.report(`[voice] couldn't play the clip for ${kana}; using the system voice`, err);
+			return system(null);
+		}
+	}
+
+	async playClip(voiceId, kanji, kana, session, isStopped, setStopped, system) {
 		const environment = this.environment();
 		const reason = fallbackReason(voiceId, environment);
 		if (reason) return system(reason);
@@ -93,10 +109,10 @@ export class VoicePlayer {
 		} catch (err) {
 			return system(`no clip id (${err?.message ?? err})`);
 		}
-		if (stopped) return "stopped";
+		if (isStopped()) return "stopped";
 
 		const audio = this.createAudio(clipUrl(environment.baseUrl, getVoice(voiceId), id));
-		return new Promise((resolve) => {
+		return await new Promise((resolve) => {
 			let settled = false;
 			const settle = (result) => {
 				if (settled) return;
@@ -111,7 +127,7 @@ export class VoicePlayer {
 				settle(system(`clip ${voiceId}/${id} ${why}`));
 			};
 			session.cancel = () => {
-				stopped = true;
+				setStopped(true);
 				audio.pause();
 				settle("stopped");
 			};
