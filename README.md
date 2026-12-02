@@ -268,3 +268,10 @@ Voice credits, required wherever the audio is published: `VOICEVOX:春日部つ�
         - this allows for backwards compatibility with the baileysnyder codebase
     - expanding a library of plugins that can be added or removed without code changes
         - currently requires changes to the plugins/index.js to activate or disable plugins
+
+- pre-generated voice packs for the audio plugin
+    - one clip per drill answer, generated offline (VOICEVOX 春日部つむぎ and Style-Bert-VITS2 小春音アミ were tested), encoded as Opus 16 kb/s in `.ogg`, about 2 KB a clip
+    - fall back to the system voice (Web Speech `speechSynthesis`, as the plugin works now) whenever a voice pack can't be used
+        - the browser can't play Ogg Opus (check `audio.canPlayType('audio/ogg; codecs=opus')`); Safari may be one of these
+        - or the clip for an answer is missing or fails to load
+    - each voice's licence needs a credit in the app (e.g. `VOICEVOX:春日部つむぎ`)
