@@ -2,3 +2,28 @@
 #audio-toggle-btn.muted {
 	color: var(--text-muted);
 }
+
+/* The voice choice the plugin adds to the options view */
+#voice-settings .option-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+#voice-select {
+	font-size: 1rem;
+	padding: 4px 8px;
+	border: 1px solid var(--border-color);
+	border-radius: 6px;
+	background: var(--bg-surface);
+	color: inherit;
+}
+
+#voice-settings .voice-credits {
+	margin-top: 8px;
+	line-height: 1.5;
+}
+
+#voice-settings .voice-credits a {
+	color: inherit;
+}
